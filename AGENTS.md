@@ -1,0 +1,11 @@
+# AGENTS.md — estado do projeto crm-rise (Chronos)
+
+## 2026-12-11 — Backend: RLS, grants e entrada unificada de leads (branch `fix/chronos-backend`)
+- Migrations já APLICADAS no Supabase "Forms Rise Hub" (`ibidukamkkgsurqswsvf`), arquivos em `supabase/migrations/`:
+  - `20261211175651_chronos_rls_hardening`: policies permissivas `true` trocadas por `is_crm_member()` (a RESTRICTIVE `crm_members_only` foi mantida); 12 policies duplicadas de `crm_tarefas` e 6 de `crm_atividades` viraram 1 por tabela; `crm_users` sem auto-promoção a admin; `is_crm_member()/is_crm_admin()` exigem `ativo`; `anon` perdeu DELETE/TRUNCATE em leads/bookings e tudo nas tabelas `crm_*`; `search_path` fixo em `update_atendido_em` e `handle_new_crm_user`.
+  - `20261211175949_chronos_lead_intake`: triggers `chronos_copia_lead` (AFTER INSERT) em `rise_hub.leads`, `paginas_premium.briefings` e `ops.risehub_leads` copiam o lead para `public.leads_rise_hub` via `public.crm_ingest_lead`. Dedup: mesmo e-mail (qualquer data) ou mesmo telefone em 30 dias → não cria lead, grava nota em `crm_atividades` (`user_id` nulo, `metadata.auto = true`).
+  - `20261211175951_chronos_drop_duplicate_indexes`: 5 índices idênticos removidos de `leads_rise_hub`.
+- Origem do lead (para a UI): `entry_point` = `site_institucional` | `paginas_premium_briefing` | `meta_lead_form` (além dos antigos `landing_page`, `direto`, `bio_instagram`, `instagram`, `facebook_ad`, `google`, `agendamento`, `campanha_<utm_source>`, `diagnostico`); `id_origem` = `SITE-RISE` | `PAGINAS-PREMIUM` | `META-FORM` | `LP-IA`; `utm_source` = `site-institucional` (quando o site não traz UTM) | `paginas-premium` | `meta` (com `utm_medium = lead_form` para formulário instantâneo).
+- Todo INSERT em `leads_rise_hub` dispara o webhook n8n `atualizasupabaserise` (aviso no grupo de WhatsApp da equipe). Testes devem rodar em transação com rollback.
+- `index.html` não foi alterado nesta branch. Redesign visual acontece em `rebrand/chronos-premium`.
+- Pendências: ver o relatório da tarefa (RPCs anônimas `mark_lead_scheduled`/`update_lead_qualification`/`lead_exists`, aviso em dobro para leads da Meta, service worker do PWA que não registra, PK de `bookings_rise_hub` em `lead_whatsapp`).
