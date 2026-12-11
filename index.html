@@ -64,6 +64,10 @@
   --blue:#6cb6ff;
   --pink:var(--magenta-hi);
 
+  /* Séries dos gráficos (validadas: luminosidade, croma e separação para daltonismo sobre --surface-1) */
+  --viz-leads:#8f88f5;
+  --viz-conv:#25b87c;
+
   /* Aliases usados pelas constantes de status no JS (não renomear) */
   --accent:var(--hub);
   --accent-light:var(--hub);
@@ -340,20 +344,103 @@ input[type="datetime-local"].form-input{color-scheme:dark}
 .funnel-strip{display:flex;gap:3px;height:10px;margin-bottom:var(--s5)}
 .funnel-strip span{--c:var(--text-3);min-width:6px;border-radius:3px;background:var(--c);transition:flex-grow var(--t-slow) var(--ease)}
 .funnel-strip.is-empty{background:var(--surface-3);border-radius:3px}
-.bar-row{--c:var(--hub);display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;align-items:center;gap:var(--s3);padding:7px 0}
-.bar-label{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-sm);color:var(--text-2);min-width:0}
-.bar-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
-.bar-track{height:6px;background:var(--surface-3);border-radius:var(--r-full);overflow:hidden}
-.bar-fill{height:100%;border-radius:var(--r-full);background:var(--c);transition:width var(--t-slow) var(--ease)}
-.bar-value{font-size:var(--fs-sm);font-weight:700;color:var(--text);min-width:28px;text-align:right}
-.rank-row{padding:9px 0}
-.rank-row + .rank-row{border-top:1px solid var(--line)}
-.rank-head{display:flex;align-items:baseline;gap:var(--s3);margin-bottom:6px}
-.rank-n{font-size:var(--fs-2xs);font-weight:700;color:var(--text-3);width:18px}
-.rank-name{flex:1;font-size:var(--fs-sm);font-weight:600;color:var(--text)}
-.rank-meta{font-size:var(--fs-xs);color:var(--text-3);white-space:nowrap}
-.rank-meta b{color:var(--text);font-weight:700}
-.rank-row .bar-fill{background:var(--grad-line)}
+/* ---------- Dashboard: período e gráficos ---------- */
+/* Cores de série validadas (dataviz): faixa de luminosidade, croma e separação para daltonismo sobre --surface-1. */
+.period-ctl{display:flex;align-items:center;gap:var(--s2)}
+.period-ctl select.form-input{width:auto;min-width:200px;font-weight:600;background-color:var(--surface-1)}
+.period-step{width:40px;height:40px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);background:var(--surface-1);border:1px solid var(--line-strong);color:var(--text-2);transition:color var(--t-fast),background var(--t-fast),border-color var(--t-fast)}
+.period-step svg{width:16px;height:16px}
+.period-step:hover:not(:disabled){color:var(--text);background:var(--surface-3)}
+.period-step:disabled{opacity:.35;cursor:not-allowed}
+.dash-criteria{display:flex;flex-wrap:wrap;gap:4px var(--s5);margin:calc(var(--s2) * -1) 0 var(--s5);font-size:var(--fs-xs);color:var(--text-3)}
+.dash-criteria b{font-weight:600;color:var(--text-2)}
+.dash-criteria .warn{color:var(--amber)}
+.delta{font-weight:600;white-space:nowrap}
+.delta.good{color:var(--green)}
+.delta.bad{color:var(--red)}
+.delta.flat{color:var(--text-3)}
+.dash-block{margin-bottom:var(--s4)}
+.dash-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash-stats > .stat-feature{grid-column:span 2}
+.card-title .card-tools{display:flex;align-items:center;gap:var(--s3);font-weight:500}
+.seg{display:inline-flex;padding:2px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface-2)}
+.seg button{min-height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-3);font-size:var(--fs-xs);font-weight:600;transition:color var(--t-fast),background var(--t-fast)}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--surface-4);color:var(--text)}
+.chart-legend{display:flex;flex-wrap:wrap;gap:6px var(--s4);margin-bottom:var(--s3);font-size:var(--fs-xs);color:var(--text-2)}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.chart-legend i.dot{border-radius:50%}
+.chart-note{margin-top:var(--s3);font-size:var(--fs-xs);color:var(--text-3)}
+.ts-chart{width:100%;min-height:190px}
+.ts-chart svg{display:block;width:100%;touch-action:pan-y;border-radius:var(--r-sm);cursor:crosshair}
+.ts-grid{stroke:var(--line);stroke-width:1}
+.ts-base{stroke:var(--line-strong);stroke-width:1}
+.ts-tick{fill:var(--text-3);font-size:11px}
+.ts-band{fill:rgba(160,150,255,.09)}
+.ts-bar{fill:var(--viz-leads)}
+.ts-bar.on{fill:#b3aeff}
+.ts-dot{fill:var(--viz-conv);stroke:var(--surface-1);stroke-width:2}
+.ts-peak{fill:var(--text-2);font-size:11px;font-weight:600}
+.chart-tip{position:fixed;z-index:400;pointer-events:none;min-width:136px;max-width:240px;padding:10px 12px;border-radius:var(--r-sm);background:var(--surface-4);border:1px solid var(--line-strong);box-shadow:var(--shadow-2);font-family:var(--font);font-size:var(--fs-xs);line-height:1.4;color:var(--text-2)}
+.tip-title{margin-bottom:6px;font-weight:600;color:var(--text)}
+.tip-row{display:flex;align-items:center;gap:6px;padding:1px 0}
+.tip-row b{font-weight:700;color:var(--text)}
+.tip-key{width:12px;height:2px;border-radius:2px;background:var(--c,transparent);flex-shrink:0}
+.hbar{--c:var(--viz-leads);display:grid;grid-template-columns:minmax(0,156px) minmax(0,1fr) 40px;align-items:center;gap:var(--s3);margin:0 -6px;padding:7px 6px;border-radius:var(--r-sm)}
+.hbar:hover,.hbar:focus-visible{background:rgba(160,150,255,.06)}
+.hbar.is-conv{--c:var(--viz-conv)}
+.hbar-label{min-width:0;font-size:var(--fs-sm);color:var(--text-2)}
+.hbar-label .truncate{display:block}
+.hbar-sub{display:block;font-size:var(--fs-2xs);color:var(--text-3)}
+.hbar-track{height:14px;border-left:1px solid var(--line-strong)}
+.hbar-fill{height:100%;border-radius:0 4px 4px 0;background:var(--c);transition:width var(--t-slow) var(--ease)}
+.hbar-value{font-size:var(--fs-sm);font-weight:700;color:var(--text);text-align:right}
+.now-strip{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line)}
+.now-strip .eyebrow{display:block;margin-bottom:var(--s2)}
+.now-strip .funnel-strip{gap:2px;height:8px;margin-bottom:var(--s3)}
+.now-strip .funnel-strip span{border-radius:var(--r-full)}
+.now-legend{display:flex;flex-wrap:wrap;gap:4px var(--s4);font-size:var(--fs-xs);color:var(--text-2)}
+.now-legend span{display:inline-flex;align-items:center;gap:6px}
+.now-legend i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.now-legend b{font-weight:700;color:var(--text)}
+.camp-row{display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(0,1fr) 56px 56px 64px;align-items:center;gap:var(--s3);margin:0 -6px;padding:9px 6px;border-radius:var(--r-sm)}
+.camp-row + .camp-row{border-top:1px solid var(--line)}
+.camp-row.camp-head{padding-top:0;padding-bottom:var(--s2);font-size:var(--fs-2xs);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.camp-row:not(.camp-head):hover,.camp-row:focus-visible{background:rgba(160,150,255,.06)}
+.camp-n{font-size:var(--fs-2xs);font-weight:700;color:var(--text-3)}
+.camp-name{font-size:var(--fs-sm);font-weight:600;color:var(--text)}
+.camp-num{font-size:var(--fs-sm);font-weight:700;color:var(--text);text-align:right}
+.camp-num.is-zero{font-weight:500;color:var(--text-3)}
+.camp-row .hbar-track{height:10px}
+.camp-row .hbar-fill{background:var(--viz-leads)}
+.mini-table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.mini-table th,.mini-table td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.mini-table th{font-size:var(--fs-2xs);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.mini-table th:first-child,.mini-table td:first-child{text-align:left;color:var(--text-2)}
+.mini-table td{color:var(--text)}
+.mini-scroll{max-height:260px;overflow-y:auto}
+@media(max-width:1180px){
+  .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-grid.dash-stats > :last-child{grid-column:auto}
+}
+@media(max-width:900px){
+  .period-ctl{width:100%}
+  .period-ctl select.form-input{flex:1;min-width:0}
+  .period-step{width:44px;height:44px}
+  .seg button{min-height:34px;padding:0 12px}
+}
+@media(max-width:600px){
+  .card-tools small{display:none}
+  .hbar{grid-template-columns:minmax(0,118px) minmax(0,1fr) 32px;gap:var(--s2)}
+  .camp-row{grid-template-columns:22px 1fr 1fr 1fr;gap:6px var(--s2)}
+  .camp-row.camp-head{display:none}
+  .camp-name{grid-column:2/-1}
+  .camp-row .hbar-track{grid-column:2/-1}
+  .camp-num{text-align:left;font-size:var(--fs-xs)}
+  .camp-leads{grid-column:2}
+  .camp-num::before{content:attr(data-label) ' ';font-weight:500;color:var(--text-3)}
+}
 
 /* ---------- Linha do tempo ---------- */
 .timeline{position:relative;padding-left:22px}
@@ -603,8 +690,7 @@ input[type="datetime-local"].form-input{color-scheme:dark}
 }
 @media(max-width:480px){
   .form-row{grid-template-columns:1fr;gap:0}
-  .bar-row{grid-template-columns:minmax(0,112px) minmax(0,1fr) auto}
-  .stat-label{letter-spacing:.08em}
+    .stat-label{letter-spacing:.08em}
   .stat-value{font-size:1.5rem}
   .live{display:none}
   .inline-form.wrap{flex-wrap:wrap}
@@ -695,6 +781,8 @@ Object.assign(Icons, {
   bell: ico(<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></>),
   coin: ico(<><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></>),
   target: ico(<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>),
+  chevLeft: ico(<polyline points="15 18 9 12 15 6"/>),
+  chevRight: ico(<polyline points="9 18 15 12 9 6"/>),
   inbox: ico(<><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></>),
 });
 const TAREFA_ICONS = { tarefa:Icons.tasks, ligacao:Icons.phone, reuniao:Icons.leads, follow_up:Icons.refresh, lembrete:Icons.bell };
@@ -775,17 +863,260 @@ function LeadFormModal({title,value,onChange,onClose,onSubmit,submitLabel}){
     </Modal>
   );
 }
-function useDashboardMetrics(leads){
-  const leadsHoje=useMemo(()=>{const today=new Date().toDateString();return leads.filter(l=>new Date(l.created_at).toDateString()===today).length;},[leads]);
-  const leadsSemana=useMemo(()=>{const weekAgo=Date.now()-7*86400000;return leads.filter(l=>new Date(l.created_at).getTime()>weekAgo).length;},[leads]);
-  const statusCounts=useMemo(()=>{const c={novo:0,contatado:0,agendado:0,proposta_enviada:0,pausado:0,convertido:0,perdido:0};leads.forEach(l=>{if(c[l.status]!==undefined)c[l.status]++;});return c;},[leads]);
-  const valorTotal=useMemo(()=>leads.reduce((sum,l)=>sum+(parseFloat(l.valor_fechamento)||0),0),[leads]);
-  const valorConvertido=useMemo(()=>leads.filter(l=>l.status==='convertido').reduce((sum,l)=>sum+(parseFloat(l.valor_fechamento)||0),0),[leads]);
-  const taxaConversao=useMemo(()=>leads.length===0?0:((statusCounts.convertido/leads.length)*100).toFixed(1),[leads,statusCounts]);
-  const recentLeads=useMemo(()=>leads.slice(0,5),[leads]);
-  const topCampanhas=useMemo(()=>{const map={};leads.forEach(l=>{const key=l.utm_campaign||l.utm_source||'Direto';if(!map[key])map[key]={nome:key,total:0,convertidos:0};map[key].total++;if(l.status==='convertido')map[key].convertidos++;});return Object.values(map).sort((a,b)=>b.total-a.total).slice(0,5);},[leads]);
-  const maxCampanha=useMemo(()=>Math.max(...topCampanhas.map(c=>c.total),1),[topCampanhas]);
-  return {leadsHoje,leadsSemana,statusCounts,valorTotal,valorConvertido,taxaConversao,recentLeads,topCampanhas,maxCampanha};
+// ===== Dashboard: período, datas de mudança de status e gráficos =====
+// Critério: leads do período = criados no período; conversões, valor convertido e perdas =
+// data em que o lead mudou de status (crm_atividades tipo 'mudanca_status'), com a data de
+// criação como reserva. O encerramento em massa (metadata.origem 'encerramento_em_massa_*')
+// não conta como data de perda: esses leads ficam pela data de criação.
+// Lead que volta por formulário (metadata.origem 'lead_voltou', para 'novo') não cria linha nova:
+// conta em "Voltaram" pela data da atividade e nunca entra de novo em "Leads" (created_at é o original).
+const DASH_PERIOD_KEY = 'chronos_dash_period';
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MESES_ABR = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const FUNNEL_STAGES = ['contatado','agendado','proposta_enviada','convertido'];
+const FUNNEL_LABELS = { contatado:'Contatados', agendado:'Agendados', proposta_enviada:'Proposta enviada', convertido:'Convertidos' };
+const STATUS_BY_LABEL = Object.fromEntries(Object.entries(STATUS_CONFIG).map(([k,v])=>[v.label.toLowerCase(),k]));
+const MAX_ORIGENS = 7;
+const MAX_CAMPANHAS = 6;
+const BAR_MAX = 24;
+function pad2(n){ return String(n).padStart(2,'0'); }
+function monthKey(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1); }
+function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function fmtDiaMes(d){ return pad2(d.getDate())+'/'+pad2(d.getMonth()+1); }
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function fmtPct(v){ return v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'; }
+function plural(n,um,varios){ return n===1?um:varios; }
+function inRange(ts,r){ return (!r.start||ts>=r.start.getTime())&&(!r.end||ts<r.end.getTime()); }
+function loadDashPeriod(){ try{ const v=localStorage.getItem(DASH_PERIOD_KEY); if(v&&/^(all|30d|m:\d{4}-\d{2}|y:\d{4})$/.test(v)) return v; }catch(e){} return 'm:'+monthKey(new Date()); }
+function saveDashPeriod(v){ try{ localStorage.setItem(DASH_PERIOD_KEY,v); }catch(e){} }
+
+// Resolve o valor do seletor em intervalo [start,end) + período anterior de comparação.
+// Período em andamento compara com o mesmo trecho do anterior (ex.: 1–11 dez vs 1–11 nov).
+function resolvePeriod(value,now){
+  const tomorrow=addDays(now,1);
+  if(value==='all') return {value,kind:'all',start:null,end:null,label:'Todo o período',emptyTitle:'Nenhum lead por aqui ainda',prev:null};
+  if(value==='30d'){
+    const start=addDays(tomorrow,-30);
+    return {value,kind:'30d',start,end:tomorrow,label:'Últimos 30 dias',emptyTitle:'Sem leads nos últimos 30 dias',prev:{start:addDays(start,-30),end:start,label:'vs 30 dias anteriores',name:'30 dias anteriores'}};
+  }
+  const y=/^y:(\d{4})$/.exec(value||'');
+  if(y){
+    const yr=+y[1],start=new Date(yr,0,1),end=new Date(yr+1,0,1),inProgress=now>=start&&now<end;
+    const prevEnd=inProgress?new Date(yr-1,now.getMonth(),now.getDate()+1):start;
+    return {value,kind:'y',start,end,label:String(yr),emptyTitle:`Sem leads em ${yr}${inProgress?' ainda':''}`,prev:{start:new Date(yr-1,0,1),end:prevEnd,label:inProgress?`vs ${yr-1} até ${fmtDiaMes(now)}`:`vs ${yr-1}`,name:String(yr-1)}};
+  }
+  const m=/^m:(\d{4})-(\d{2})$/.exec(value||'');
+  const yr=m?+m[1]:now.getFullYear(),mo=m?+m[2]-1:now.getMonth();
+  const start=new Date(yr,mo,1),end=new Date(yr,mo+1,1),inProgress=now>=start&&now<end;
+  const prevStart=new Date(yr,mo-1,1);
+  const sameSpan=new Date(prevStart.getFullYear(),prevStart.getMonth(),now.getDate()+1);
+  const prevEnd=inProgress&&sameSpan<start?sameSpan:start;
+  const abr=MESES_ABR[prevStart.getMonth()];
+  const sameYear=yr===now.getFullYear();
+  return {value:'m:'+monthKey(start),kind:'m',start,end,label:capitalize(MESES[mo])+' de '+yr,emptyTitle:`Sem leads em ${MESES[mo]}${sameYear?'':' de '+yr}${inProgress?' ainda':''}`,prev:{start:prevStart,end:prevEnd,label:inProgress?`vs 1–${now.getDate()} ${abr}`:`vs ${abr}`,name:MESES[prevStart.getMonth()]}};
+}
+
+// Lê uma atividade 'mudanca_status': usa metadata {de, para} e, nas antigas (sem metadata),
+// o texto "Status alterado de X para Y".
+function parseStatusChange(a){
+  const meta=a.metadata||{};
+  let de=meta.de||null,para=meta.para||null;
+  if(!para){
+    const r=/^Status alterado de (.+?) para (.+)$/i.exec((a.descricao||'').trim());
+    if(r){ de=STATUS_BY_LABEL[r[1].trim().toLowerCase()]||null; para=STATUS_BY_LABEL[r[2].trim().toLowerCase()]||null; }
+  }
+  return {leadId:a.lead_id,ts:new Date(a.created_at).getTime(),de,para,emMassa:/^encerramento_em_massa/.test(meta.origem||''),voltou:meta.origem==='lead_voltou'};
+}
+// Por lead: quando converteu, quando foi perdido, quando voltou (reaberto) e a etapa mais avançada que já alcançou.
+function buildStatusIndex(rows){
+  const index=new Map();
+  rows.map(parseStatusChange).forEach(c=>{
+    if(!c.leadId||isNaN(c.ts)) return;
+    const prev=index.get(c.leadId)||{convTs:null,lostTs:null,maxStage:-1,voltouTs:[]};
+    index.set(c.leadId,{
+      convTs:c.para==='convertido'?Math.max(prev.convTs||0,c.ts):prev.convTs,
+      lostTs:c.para==='perdido'&&!c.emMassa?Math.max(prev.lostTs||0,c.ts):prev.lostTs,
+      maxStage:Math.max(prev.maxStage,FUNNEL_STAGES.indexOf(c.de),FUNNEL_STAGES.indexOf(c.para)),
+      voltouTs:c.voltou?[...prev.voltouTs,c.ts]:prev.voltouTs
+    });
+  });
+  return index;
+}
+function createdTs(l){ return new Date(l.created_at).getTime(); }
+function convTs(l,index){ return index.get(l.id)?.convTs||createdTs(l); }
+function lostTs(l,index){ return index.get(l.id)?.lostTs||createdTs(l); }
+function stageReached(l,index){ return Math.max(FUNNEL_STAGES.indexOf(l.status),index.get(l.id)?.maxStage??-1); }
+function leadValor(l){ return parseFloat(l.valor_fechamento)||0; }
+
+const EMPTY_INDEX = new Map();
+function computePeriodStats(leads,parciais,index,range){
+  const created=leads.filter(l=>inRange(createdTs(l),range));
+  const conv=leads.filter(l=>l.status==='convertido'&&inRange(convTs(l,index),range));
+  const lost=leads.filter(l=>l.status==='perdido'&&inRange(lostTs(l,index),range));
+  let voltaram=0; index.forEach(e=>{ if(e.voltouTs.some(ts=>inRange(ts,range))) voltaram++; });
+  return {created,conv,lost,voltaram,valor:conv.reduce((s,l)=>s+leadValor(l),0),taxa:created.length?(conv.length/created.length)*100:null,parciais:parciais.filter(l=>inRange(createdTs(l),range)).length};
+}
+
+// Série temporal: por dia (mês / 30 dias) ou por mês (ano / tudo).
+function buildBins(period,stats,index,now){
+  const byMonth=period.kind==='y'||period.kind==='all';
+  let start=period.start,end=period.end;
+  if(period.kind==='all'){
+    const all=[...stats.created.map(createdTs),...stats.conv.map(l=>convTs(l,index))];
+    if(!all.length) return {bins:[],unit:'mês'};
+    const first=new Date(Math.min(...all));
+    start=new Date(first.getFullYear(),first.getMonth(),1); end=new Date(now.getFullYear(),now.getMonth()+1,1);
+  }
+  const bins=[];
+  for(let d=start;d<end;d=byMonth?new Date(d.getFullYear(),d.getMonth()+1,1):addDays(d,1)){
+    const next=byMonth?new Date(d.getFullYear(),d.getMonth()+1,1):addDays(d,1);
+    const tick=byMonth?MESES_ABR[d.getMonth()]:(period.kind==='30d'?fmtDiaMes(d):String(d.getDate()));
+    const full=byMonth?capitalize(MESES[d.getMonth()])+' de '+d.getFullYear():`${d.getDate()} de ${MESES[d.getMonth()]}`;
+    bins.push({start:d.getTime(),end:next.getTime(),tick,full,leads:0,conv:0,valor:0});
+  }
+  const find=ts=>bins.find(b=>ts>=b.start&&ts<b.end);
+  stats.created.forEach(l=>{ const b=find(createdTs(l)); if(b) b.leads++; });
+  stats.conv.forEach(l=>{ const b=find(convTs(l,index)); if(b){ b.conv++; b.valor+=leadValor(l); } });
+  return {bins,unit:byMonth?'mês':'dia'};
+}
+function niceScale(max){
+  const step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000].find(s=>max/s<=4)||Math.ceil(max/4);
+  const top=Math.max(Math.ceil(max/step)*step,step);
+  const ticks=[]; for(let v=0;v<=top;v+=step) ticks.push(v);
+  return {top,ticks};
+}
+function countBy(leads,keyFn){
+  const map=new Map();
+  leads.forEach(l=>{ const k=keyFn(l); const cur=map.get(k)||{nome:k,total:0,convertidos:0}; map.set(k,{...cur,total:cur.total+1,convertidos:cur.convertidos+(l.status==='convertido'?1:0)}); });
+  return [...map.values()].sort((a,b)=>b.total-a.total||a.nome.localeCompare(b.nome));
+}
+// Mantém os N maiores e dobra o resto em "Outras".
+function foldTail(rows,max,label){
+  if(rows.length<=max) return rows;
+  const tail=rows.slice(max-1);
+  return [...rows.slice(0,max-1),{nome:`${label} (${tail.length})`,total:tail.reduce((s,r)=>s+r.total,0),convertidos:tail.reduce((s,r)=>s+r.convertidos,0)}];
+}
+
+// Carga leve só para o Dashboard: mudanças de status de todos os leads (para datar conversões e perdas).
+function useStatusHistory(leads){
+  const [state,setState]=useState({index:null,failed:false});
+  const closedCount=useMemo(()=>leads.reduce((n,l)=>n+(l.status==='convertido'||l.status==='perdido'?1:0),0),[leads]);
+  useEffect(()=>{
+    let alive=true;
+    supabase.query('crm_atividades',{select:'lead_id,created_at,descricao,metadata',eq:{tipo:'mudanca_status'},order:'created_at.desc',limit:5000})
+      .then(rows=>{ if(alive) setState({index:buildStatusIndex(rows||[]),failed:false}); })
+      .catch(e=>{ console.error(e); if(alive) setState(s=>({index:s.index||new Map(),failed:true})); });
+    return()=>{ alive=false; };
+  },[closedCount]);
+  return state;
+}
+function useElementWidth(){
+  const ref=useRef(null);
+  const [width,setWidth]=useState(0);
+  useEffect(()=>{
+    const el=ref.current; if(!el) return;
+    const measure=()=>setWidth(Math.round(el.getBoundingClientRect().width));
+    measure();
+    if(typeof ResizeObserver==='undefined'){ window.addEventListener('resize',measure); return()=>window.removeEventListener('resize',measure); }
+    const ro=new ResizeObserver(measure); ro.observe(el); return()=>ro.disconnect();
+  },[]);
+  return [ref,width];
+}
+// Um tooltip para o dashboard inteiro: segue o ponteiro, abre no foco do teclado e some ao rolar ou tocar fora.
+function useChartTip(){
+  const [tip,setTip]=useState(null);
+  const show=useCallback((x,y,content,owner)=>setTip({x,y,content,owner}),[]);
+  const hide=useCallback(()=>setTip(null),[]);
+  const isOpen=!!tip;
+  useEffect(()=>{
+    if(!isOpen) return;
+    const onDown=e=>{ if(!(e.target.closest&&e.target.closest('[data-tip-zone]'))) setTip(null); };
+    const onScroll=()=>setTip(null);
+    document.addEventListener('pointerdown',onDown);
+    window.addEventListener('scroll',onScroll,true);
+    return()=>{ document.removeEventListener('pointerdown',onDown); window.removeEventListener('scroll',onScroll,true); };
+  },[isOpen]);
+  const bind=useCallback((content,owner)=>({
+    tabIndex:0,'data-tip-zone':'',
+    onPointerEnter:e=>show(e.clientX,e.clientY,content,owner),
+    onPointerMove:e=>show(e.clientX,e.clientY,content,owner),
+    onPointerLeave:e=>{ if(e.pointerType==='mouse') hide(); },
+    onFocus:e=>{ const r=e.currentTarget.getBoundingClientRect(); show(r.left+r.width/2,r.top,content,owner); },
+    onBlur:hide
+  }),[show,hide]);
+  let node=null;
+  if(tip){
+    const below=tip.y<120;
+    const left=Math.min(Math.max(tip.x,128),Math.max(window.innerWidth-128,128));
+    node=ReactDOM.createPortal(<div className="chart-tip" role="tooltip" style={{left,top:below?tip.y+18:tip.y-12,transform:below?'translate(-50%,0)':'translate(-50%,-100%)'}}>{tip.content}</div>,document.body);
+  }
+  return {show,hide,bind,node,owner:tip?.owner||null};
+}
+function TipRow({color,value,label}){ return <div className="tip-row"><i className="tip-key" style={color?{'--c':color}:undefined}/><b>{value}</b><span>{label}</span></div>; }
+
+// Variação contra o período anterior. `invert` = subir é ruim (perdas, abandonos). `pp` = diferença em pontos percentuais.
+function Delta({cur,prev,period,invert,pp,format}){
+  if(!period.prev) return null;
+  const vs=period.prev.label;
+  const fmt=format||(v=>String(v));
+  if(cur===null||prev===null||cur===undefined||prev===undefined) return <span title={`${capitalize(period.prev.name)}: sem base de comparação`}>— {vs}</span>;
+  const diff=cur-prev;
+  const tone=Math.abs(diff)<1e-9?'flat':((diff>0)!==!!invert?'good':'bad');
+  const arrow=tone==='flat'?'=':(diff>0?'▲':'▼');
+  const sign=diff>0?'+':'−';
+  let text;
+  if(tone==='flat') text='igual';
+  else if(pp) text=`${sign}${Math.abs(diff).toLocaleString('pt-BR',{maximumFractionDigits:1})} p.p.`;
+  else if(prev===0) text=`${sign}${fmt(Math.abs(diff))}`;
+  else text=`${sign}${Math.abs((diff/prev)*100).toLocaleString('pt-BR',{maximumFractionDigits:0})}%`;
+  return <span title={`${capitalize(period.prev.name)}: ${pp?fmtPct(prev):fmt(prev)}`}><span className={`delta ${tone}`}><span aria-hidden="true">{arrow}</span> {text}</span> {vs}</span>;
+}
+
+function TimeSeriesChart({bins,unit,tip,label}){
+  const [ref,width]=useElementWidth();
+  const [active,setActive]=useState(null);
+  const shown=tip.owner==='serie'?active:null;
+  const H=width&&width<520?190:230,M={l:30,r:10,t:20,b:26};
+  const plotW=Math.max(width-M.l-M.r,10),plotH=H-M.t-M.b,n=bins.length,band=plotW/n;
+  const barW=Math.max(Math.min(BAR_MAX,band-2),1.5);
+  const {top,ticks}=niceScale(Math.max(1,...bins.map(b=>Math.max(b.leads,b.conv))));
+  const y=v=>M.t+plotH-(v/top)*plotH;
+  const cx=i=>M.l+(i+.5)*band;
+  const peak=bins.reduce((best,b,i)=>b.leads>(best<0?0:bins[best].leads)?i:best,-1);
+  const labelEvery=Math.max(1,Math.ceil(n/Math.max(Math.floor(plotW/54),2)));
+  const content=b=>(<><div className="tip-title">{b.full}</div><TipRow color="var(--viz-leads)" value={b.leads} label={plural(b.leads,'lead criado','leads criados')}/><TipRow color="var(--viz-conv)" value={b.conv} label={plural(b.conv,'conversão','conversões')}/>{b.valor>0&&<TipRow value={'R$ '+brl(b.valor)} label="convertido"/>}</>);
+  const activate=(i,svg)=>{ const r=svg.getBoundingClientRect(); setActive(i); tip.show(r.left+cx(i),r.top+y(Math.max(bins[i].leads,bins[i].conv))-4,content(bins[i]),'serie'); };
+  const onPointer=e=>{ const r=e.currentTarget.getBoundingClientRect(); activate(Math.min(Math.max(Math.floor((e.clientX-r.left-M.l)/band),0),n-1),e.currentTarget); };
+  const onKey=e=>{ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; e.preventDefault(); const cur=shown===null?(e.key==='ArrowRight'?-1:n):shown; activate(Math.min(Math.max(cur+(e.key==='ArrowRight'?1:-1),0),n-1),e.currentTarget); };
+  const barPath=(i,v)=>{ const x0=cx(i)-barW/2,yt=y(v),yb=y(0),r=Math.min(4,barW/2,yb-yt); return `M${x0},${yb}V${yt+r}Q${x0},${yt} ${x0+r},${yt}H${x0+barW-r}Q${x0+barW},${yt} ${x0+barW},${yt+r}V${yb}Z`; };
+  return(
+    <div className="ts-chart" ref={ref}>
+      {width>0&&(
+        <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" tabIndex={0} data-tip-zone="" aria-label={`${label}. Use as setas esquerda e direita para percorrer os valores.`}
+          onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={e=>{ if(e.pointerType==='mouse'){ setActive(null); tip.hide(); } }} onKeyDown={onKey} onBlur={()=>{ setActive(null); tip.hide(); }}>
+          {ticks.map(v=>(<g key={v}><line className={v===0?'ts-base':'ts-grid'} x1={M.l} x2={width-M.r} y1={y(v)} y2={y(v)}/><text className="ts-tick" x={M.l-8} y={y(v)+4} textAnchor="end">{v}</text></g>))}
+          {shown!==null&&<rect className="ts-band" x={M.l+shown*band} y={M.t} width={band} height={plotH}/>}
+          {bins.map((b,i)=>b.leads>0?<path key={'b'+i} className={`ts-bar ${shown===i?'on':''}`} d={barPath(i,b.leads)}/>:null)}
+          {bins.map((b,i)=>b.conv>0?<circle key={'c'+i} className="ts-dot" cx={cx(i)} cy={y(b.conv)} r={shown===i?5:4}/>:null)}
+          {peak>=0&&<text className="ts-peak" x={cx(peak)} y={y(bins[peak].leads)-(bins[peak].conv===bins[peak].leads?10:6)} textAnchor="middle">{bins[peak].leads}</text>}
+          {bins.map((b,i)=>(i%labelEvery===0&&cx(i)+18<=width)?<text key={'x'+i} className="ts-tick" x={cx(i)} y={H-8} textAnchor="middle">{b.tick}</text>:null)}
+        </svg>
+      )}
+    </div>
+  );
+}
+function SeriesTable({bins,unit}){
+  const rows=bins.filter(b=>b.leads>0||b.conv>0);
+  return(<div className="mini-scroll"><table className="mini-table"><thead><tr><th>{capitalize(unit)}</th><th>Leads</th><th>Conversões</th><th>Valor</th></tr></thead><tbody>{rows.map(b=>(<tr key={b.start}><td>{b.full}</td><td>{b.leads}</td><td>{b.conv}</td><td>{b.valor>0?'R$ '+brl(b.valor):'—'}</td></tr>))}</tbody></table></div>);
+}
+function HBarRow({label,sub,value,max,conv,tipProps}){
+  return(
+    <div className={`hbar ${conv?'is-conv':''}`} role="listitem" {...tipProps}>
+      <span className="hbar-label"><span className="truncate">{label}</span>{sub&&<span className="hbar-sub">{sub}</span>}</span>
+      <div className="hbar-track" aria-hidden="true">{value>0&&<div className="hbar-fill" style={{width:`${Math.max((value/Math.max(max,1))*100,1.5)}%`}}/>}</div>
+      <span className="hbar-value">{value}</span>
+    </div>
+  );
 }
 const TOAST_ICONS = { success:Icons.check, error:Icons.alert, info:Icons.info };
 function ToastContainer({toasts}){return(<div className="toast-container" role="status" aria-live="polite" aria-atomic="false">{toasts.map((t,i)=><div key={i} className={`toast toast-${t.type}`}><span className="toast-icon">{TOAST_ICONS[t.type]||Icons.info}</span>{t.message}</div>)}</div>)}
@@ -868,50 +1199,166 @@ function BottomNav({page,setPage,parcialCount=0}){
   return(<nav className="bottom-nav" aria-label="Atalhos">{items.map(item=>(<button key={item.id} className={page===item.id?'active':''} aria-current={page===item.id?'page':undefined} onClick={()=>setPage(item.id)}>{item.icon}{item.count>0?<span className="nav-count">{item.count}</span>:null}<span>{item.label}</span></button>))}</nav>);
 }
 
+function PeriodControl({value,onChange,months,years,now}){
+  const curMonth=monthKey(now);
+  const sel=/^m:(\d{4})-(\d{2})$/.exec(value);
+  const step=n=>{ const d=new Date(+sel[1],+sel[2]-1+n,1); onChange('m:'+monthKey(d)); };
+  const firstMonth=months[months.length-1];
+  const canPrev=!!sel&&value.slice(2)>firstMonth;
+  const canNext=!!sel&&value.slice(2)<curMonth;
+  const monthLabel=k=>{ const [y,m]=k.split('-'); return capitalize(MESES[+m-1])+' de '+y; };
+  return(
+    <div className="period-ctl" role="group" aria-label="Período do dashboard">
+      <button type="button" className="period-step" onClick={()=>step(-1)} disabled={!canPrev} aria-label="Mês anterior">{Icons.chevLeft}</button>
+      <select className="form-input" aria-label="Período" value={value} onChange={e=>onChange(e.target.value)}>
+        <optgroup label="Mês">{months.map(k=>(<option key={k} value={'m:'+k}>{monthLabel(k)}</option>))}</optgroup>
+        <optgroup label="Intervalo">
+          <option value="30d">Últimos 30 dias</option>
+          {years.map(y=>(<option key={y} value={'y:'+y}>Ano de {y}</option>))}
+          <option value="all">Tudo</option>
+        </optgroup>
+      </select>
+      <button type="button" className="period-step" onClick={()=>step(1)} disabled={!canNext} aria-label="Próximo mês">{Icons.chevRight}</button>
+    </div>
+  );
+}
 function DashboardPage(){
   const {funnelLeads:leads,parcialLeads,loading}=useContext(AppContext);
-  const {leadsHoje,leadsSemana,statusCounts,valorTotal,valorConvertido,taxaConversao,recentLeads,topCampanhas,maxCampanha}=useDashboardMetrics(leads);
-  const parciaisRecentes=useMemo(()=>parcialLeads.filter(l=>isRecent24h(l.created_at)).length,[parcialLeads]);
-  if(loading) return <PageLoader label="Carregando indicadores…"/>;
+  const {index:statusIndex,failed:historyFailed}=useStatusHistory(leads);
+  const [periodValue,setPeriodValue]=useState(loadDashPeriod);
+  const [serieView,setSerieView]=useState('grafico');
+  const [origemDim,setOrigemDim]=useState('origem');
+  const tip=useChartTip();
+  const changePeriod=useCallback(v=>{ setPeriodValue(v); saveDashPeriod(v); },[]);
+  const index=statusIndex||EMPTY_INDEX;
+  const todayKey=new Date().toDateString();
+  const now=useMemo(()=>new Date(),[todayKey]);
+  const period=useMemo(()=>resolvePeriod(periodValue,now),[periodValue,now]);
+  const cur=useMemo(()=>computePeriodStats(leads,parcialLeads,index,period),[leads,parcialLeads,index,period]);
+  const prev=useMemo(()=>period.prev?computePeriodStats(leads,parcialLeads,index,period.prev):null,[leads,parcialLeads,index,period]);
+  // Meses e anos com dados (criação, conversão ou perda), mais o mês atual e o selecionado.
+  const {months,years}=useMemo(()=>{
+    const ms=new Set([monthKey(now)]);
+    if(period.kind==='m') ms.add(period.value.slice(2));
+    [...leads,...parcialLeads].forEach(l=>ms.add(monthKey(new Date(l.created_at))));
+    leads.forEach(l=>{ if(l.status==='convertido') ms.add(monthKey(new Date(convTs(l,index)))); else if(l.status==='perdido') ms.add(monthKey(new Date(lostTs(l,index)))); });
+    index.forEach(e=>e.voltouTs.forEach(ts=>ms.add(monthKey(new Date(ts)))));
+    const sorted=[...ms].filter(k=>!k.startsWith('NaN')).sort().reverse();
+    return {months:sorted,years:[...new Set(sorted.map(k=>k.slice(0,4)))]};
+  },[leads,parcialLeads,index,now,period]);
+  const latestWithLeads=useMemo(()=>{ const l=leads[0]&&leads.reduce((a,b)=>createdTs(b)>createdTs(a)?b:a,leads[0]); return l?monthKey(new Date(l.created_at)):null; },[leads]);
+  const serie=useMemo(()=>buildBins(period,cur,index,now),[period,cur,index,now]);
+  const funil=useMemo(()=>{
+    const reached=cur.created.map(l=>stageReached(l,index));
+    const steps=[{key:'leads',label:'Leads',value:cur.created.length},...FUNNEL_STAGES.map((k,i)=>({key:k,label:FUNNEL_LABELS[k],value:reached.filter(r=>r>=i).length}))];
+    return steps.map((s,i)=>({...s,taxa:i>0&&steps[i-1].value>0?(s.value/steps[i-1].value)*100:null}));
+  },[cur,index]);
+  const situacao=useMemo(()=>Object.entries(STATUS_CONFIG).map(([key,cfg])=>({key,label:cfg.label,color:cfg.color,value:cur.created.filter(l=>l.status===key).length})).filter(s=>s.value>0),[cur]);
+  const origens=useMemo(()=>foldTail(countBy(cur.created,l=>origemDim==='origem'?(l.entry_point?entryPointLabel(l.entry_point):'Não informada'):(l.utm_source||'Sem utm_source')),MAX_ORIGENS,'Outras'),[cur,origemDim]);
+  const campanhas=useMemo(()=>countBy(cur.created,l=>l.utm_campaign||l.utm_source||'Direto').slice(0,MAX_CAMPANHAS),[cur]);
+  const recentLeads=useMemo(()=>cur.created.slice(0,5),[cur]);
+  if(loading||!statusIndex) return <PageLoader label="Carregando indicadores…"/>;
+  const totalLeads=cur.created.length,totalConv=cur.conv.length;
+  const isEmpty=totalLeads===0&&totalConv===0&&cur.lost.length===0&&cur.parciais===0&&cur.voltaram===0;
+  const maxOrigem=Math.max(...origens.map(o=>o.total),1),maxCamp=Math.max(...campanhas.map(c=>c.total),1);
+  const money=v=>'R$ '+brl(v);
+  const rangeText=period.start?`${fmtDiaMes(period.start)} a ${fmtDiaMes(addDays(period.end,-1))}`:'desde o primeiro lead';
+  const serieTitle=`Leads e conversões por ${serie.unit}`;
+  const jumpTo=latestWithLeads&&('m:'+latestWithLeads)!==period.value?latestWithLeads:null;
   return(
     <div>
-      <div className="page-header"><div><h1 className="page-title">Dashboard</h1><div className="page-subtitle">Visão geral da operação {CLIENT_NAME}</div></div></div>
-      <div className="stats-grid">
-        <StatCard feature label="Valor convertido" icon={Icons.coin} value={<><small>R$</small>{brl(valorConvertido)}</>} sub={<>Pipeline: R$ {brl(valorTotal)}</>}/>
-        <StatCard label="Total de leads" icon={Icons.leads} tone="hub" value={leads.length}/>
-        <StatCard label="Leads hoje" icon={Icons.plus} tone="blue" value={leadsHoje} sub={<>+{leadsSemana} esta semana</>} subUp/>
-        <StatCard label="Taxa de conversão" icon={Icons.target} tone="green" value={<>{taxaConversao}%</>} sub={<>{statusCounts.convertido} convertidos</>}/>
-        <StatCard label="Em andamento" icon={Icons.pipeline} tone="amber" value={statusCounts.novo+statusCounts.contatado+statusCounts.agendado} sub="Novo, contatado e agendado"/>
-        <StatCard label="Abandonos (parciais)" icon={Icons.clock} tone="amber" value={parcialLeads.length} sub={<>{parciaisRecentes} nas últimas 24h</>}/>
+      <div className="page-header">
+        <div><h1 className="page-title">Dashboard</h1><div className="page-subtitle">Resultado de {period.label.toLowerCase()} — {rangeText}</div></div>
+        <PeriodControl value={period.value} onChange={changePeriod} months={months} years={years} now={now}/>
       </div>
-      <div className="grid-2">
-        <div className="card">
-          <h2 className="card-title">Pipeline por fase<small>{leads.length} leads</small></h2>
-          <div className={`funnel-strip ${leads.length===0?'is-empty':''}`} aria-hidden="true">{Object.entries(STATUS_CONFIG).map(([key,cfg])=>statusCounts[key]>0?<span key={key} title={`${cfg.label}: ${statusCounts[key]}`} style={{'--c':cfg.color,flexGrow:statusCounts[key]}}/>:null)}</div>
-          {Object.entries(STATUS_CONFIG).map(([key,cfg])=>(
-            <div className="bar-row" key={key} style={{'--c':cfg.color}}>
-              <span className="bar-label"><span className="truncate">{cfg.label}</span></span>
-              <div className="bar-track"><div className="bar-fill" style={{width:`${Math.max((statusCounts[key]/Math.max(leads.length,1))*100,statusCounts[key]?4:0)}%`}}/></div>
-              <span className="bar-value">{statusCounts[key]}</span>
-            </div>
-          ))}
-        </div>
-        <div className="card">
-          <h2 className="card-title">Top campanhas<small>por volume de leads</small></h2>
-          {topCampanhas.length===0?(<EmptyState compact icon={Icons.campaigns} title="Nenhuma campanha registrada">Os UTMs dos anúncios aparecem aqui assim que os leads chegarem.</EmptyState>):topCampanhas.map((c,i)=>(
-            <div className="rank-row" key={i}>
-              <div className="rank-head"><span className="rank-n">{String(i+1).padStart(2,'0')}</span><span className="rank-name truncate">{c.nome}</span><span className="rank-meta"><b>{c.total}</b> leads / <b>{c.convertidos}</b> conv.</span></div>
-              <div className="bar-track"><div className="bar-fill" style={{width:`${(c.total/maxCampanha)*100}%`}}/></div>
-            </div>
-          ))}
-        </div>
+      <div className="dash-criteria">
+        <span><b>Leads:</b> criados no período</span>
+        <span><b>Voltaram:</b> leads antigos reabertos por novo formulário, fora da conta de leads</span>
+        <span><b>Conversões, valor e perdas:</b> na data da mudança de status</span>
+        {historyFailed&&<span className="warn">Histórico de status indisponível: usando a data de criação.</span>}
       </div>
-      <div className="card card-flush" style={{marginTop:16}}>
-        <h2 className="card-title" style={{paddingBottom:16,marginBottom:0}}>Leads recentes<small>últimos 5</small></h2>
-        {recentLeads.length===0?(<EmptyState compact title="Nenhum lead por aqui ainda">Quando o formulário receber o primeiro contato, ele aparece nesta lista.</EmptyState>):(
-          <div className="table-wrap"><table><thead><tr><th>Nome</th><th>Clínica</th><th>Status</th><th>Fonte</th><th>Data</th></tr></thead><tbody>{recentLeads.map(l=>(<tr key={l.id}><td><div className="cell-person"><Avatar name={l.nome} size="sm"/><span className="cell-strong">{l.nome||'—'}</span></div></td><td>{l.nome_clinica||'—'}</td><td><StatusBadge status={l.status}/></td><td>{l.utm_source||l.utm_campaign||'Direto'}</td><td className="cell-muted">{timeAgo(l.created_at)}</td></tr>))}</tbody></table></div>
+      <div className="stats-grid dash-stats">
+        <StatCard feature label="Valor convertido" icon={Icons.coin} value={<><small>R$</small>{brl(cur.valor)}</>} sub={prev?<Delta cur={cur.valor} prev={prev.valor} period={period} format={money}/>:<>{totalConv} {plural(totalConv,'conversão','conversões')} no total</>}/>
+        <StatCard label="Leads" icon={Icons.leads} tone="hub" value={totalLeads} sub={prev?<Delta cur={totalLeads} prev={prev.created.length} period={period}/>:'criados desde o início'}/>
+        <StatCard label="Conversões" icon={Icons.check} tone="green" value={totalConv} sub={prev?<Delta cur={totalConv} prev={prev.conv.length} period={period}/>:'pela data da conversão'}/>
+        <StatCard label="Taxa de conversão" icon={Icons.target} tone="green" value={cur.taxa===null?'—':fmtPct(cur.taxa)} sub={prev?<Delta pp cur={cur.taxa} prev={prev.taxa} period={period}/>:'conversões ÷ leads'}/>
+        <StatCard label="Voltaram" icon={Icons.refresh} tone="blue" value={cur.voltaram} sub={prev?<Delta cur={cur.voltaram} prev={prev.voltaram} period={period}/>:'reabertos por novo formulário'}/>
+        <StatCard label="Perdidos" icon={Icons.close} tone="red" value={cur.lost.length} sub={prev?<Delta invert cur={cur.lost.length} prev={prev.lost.length} period={period}/>:'pela data da perda'}/>
+        <StatCard label="Abandonos (parciais)" icon={Icons.clock} tone="amber" value={cur.parciais} sub={prev?<Delta invert cur={cur.parciais} prev={prev.parciais} period={period}/>:'contatos incompletos'}/>
+      </div>
+      {isEmpty?(
+        <div className="card dash-block">
+          <EmptyState icon={Icons.campaigns} title={period.emptyTitle}>Assim que um lead entrar, voltar ou converter neste período, os gráficos aparecem aqui.</EmptyState>
+          {jumpTo&&<div style={{display:'flex',justifyContent:'center',paddingBottom:24}}><button type="button" className="btn btn-secondary" onClick={()=>changePeriod('m:'+jumpTo)}>Ver {MESES[+jumpTo.slice(5)-1]} de {jumpTo.slice(0,4)}, o último mês com leads</button></div>}
+        </div>
+      ):(<>
+        <div className="card dash-block">
+          <h2 className="card-title">{serieTitle}
+            <span className="card-tools"><small>{totalLeads} {plural(totalLeads,'lead','leads')} · {totalConv} {plural(totalConv,'conversão','conversões')}</small>
+              <span className="seg" role="group" aria-label="Modo de exibição"><button type="button" aria-pressed={serieView==='grafico'} onClick={()=>setSerieView('grafico')}>Gráfico</button><button type="button" aria-pressed={serieView==='tabela'} onClick={()=>setSerieView('tabela')}>Tabela</button></span>
+            </span>
+          </h2>
+          {serieView==='grafico'?(<>
+            <div className="chart-legend"><span><i style={{'--c':'var(--viz-leads)'}}/>Leads criados</span><span><i className="dot" style={{'--c':'var(--viz-conv)'}}/>Conversões (na data em que converteram)</span></div>
+            <TimeSeriesChart bins={serie.bins} unit={serie.unit} tip={tip} label={`${serieTitle}, ${period.label}: ${totalLeads} leads e ${totalConv} conversões`}/>
+          </>):<SeriesTable bins={serie.bins} unit={serie.unit}/>}
+        </div>
+        <div className="grid-2 dash-block">
+          <div className="card">
+            <h2 className="card-title">Funil de conversão<small>leads criados no período</small></h2>
+            {totalLeads===0?(<EmptyState compact icon={Icons.pipeline} title={period.emptyTitle}>O funil acompanha os leads criados no período.</EmptyState>):(<>
+              <div role="list">{funil.map((s,i)=>(
+                <HBarRow key={s.key} label={s.label} conv={s.key==='convertido'} value={s.value} max={totalLeads}
+                  sub={i===0?'entraram no período':(s.taxa===null?'—':`${fmtPct(s.taxa)} da anterior`)}
+                  tipProps={tip.bind(<><div className="tip-title">{s.label}</div><TipRow color={s.key==='convertido'?'var(--viz-conv)':'var(--viz-leads)'} value={s.value} label={i===0?'leads criados':'chegaram a esta etapa'}/><TipRow value={fmtPct((s.value/totalLeads)*100)} label="dos leads do período"/></>)}/>
+              ))}</div>
+              <div className="now-strip">
+                <span className="eyebrow">Situação hoje destes leads</span>
+                <div className="funnel-strip" aria-hidden="true">{situacao.map(s=>(<span key={s.key} style={{'--c':s.color,flexGrow:s.value}}/>))}</div>
+                <div className="now-legend">{situacao.map(s=>(<span key={s.key}><i style={{'--c':s.color}}/>{s.label} <b>{s.value}</b></span>))}</div>
+              </div>
+              <p className="chart-note">Etapa alcançada segundo o histórico de status; quem pulou uma etapa conta nas anteriores.</p>
+            </>)}
+          </div>
+          <div className="card">
+            <h2 className="card-title">Leads por origem
+              <span className="seg" role="group" aria-label="Agrupar por"><button type="button" aria-pressed={origemDim==='origem'} onClick={()=>setOrigemDim('origem')}>Entrada</button><button type="button" aria-pressed={origemDim==='fonte'} onClick={()=>setOrigemDim('fonte')}>Fonte (UTM)</button></span>
+            </h2>
+            {totalLeads===0?(<EmptyState compact icon={Icons.inbox} title={period.emptyTitle}>As origens aparecem quando os leads chegarem.</EmptyState>):(
+              <div role="list">{origens.map(o=>(
+                <HBarRow key={o.nome} label={o.nome} value={o.total} max={maxOrigem}
+                  tipProps={tip.bind(<><div className="tip-title">{o.nome}</div><TipRow color="var(--viz-leads)" value={o.total} label={`${plural(o.total,'lead','leads')} (${fmtPct((o.total/totalLeads)*100)})`}/><TipRow color="var(--viz-conv)" value={o.convertidos} label={plural(o.convertidos,'convertido','convertidos')}/></>)}/>
+              ))}</div>
+            )}
+          </div>
+        </div>
+        <div className="card dash-block">
+          <h2 className="card-title">Ranking de campanhas<small>leads do período e quantos converteram</small></h2>
+          {campanhas.length===0?(<EmptyState compact icon={Icons.campaigns} title={period.emptyTitle}>Os UTMs dos anúncios aparecem aqui assim que os leads chegarem.</EmptyState>):(
+            <div role="list">
+              <div className="camp-row camp-head" aria-hidden="true"><span>#</span><span>Campanha</span><span/><span style={{textAlign:'right'}}>Leads</span><span style={{textAlign:'right'}}>Conv.</span><span style={{textAlign:'right'}}>Taxa</span></div>
+              {campanhas.map((c,i)=>{ const taxa=(c.convertidos/c.total)*100; return(
+                <div className="camp-row" role="listitem" key={c.nome} aria-label={`${c.nome}: ${c.total} leads, ${c.convertidos} conversões, taxa de ${fmtPct(taxa)}`}
+                  {...tip.bind(<><div className="tip-title">{c.nome}</div><TipRow color="var(--viz-leads)" value={c.total} label={plural(c.total,'lead','leads')}/><TipRow color="var(--viz-conv)" value={c.convertidos} label={plural(c.convertidos,'conversão','conversões')}/><TipRow value={fmtPct(taxa)} label="de conversão"/></>)}>
+                  <span className="camp-n">{pad2(i+1)}</span>
+                  <span className="camp-name truncate">{c.nome}</span>
+                  <div className="hbar-track" aria-hidden="true"><div className="hbar-fill" style={{width:`${Math.max((c.total/maxCamp)*100,1.5)}%`}}/></div>
+                  <span className="camp-num camp-leads" data-label="Leads">{c.total}</span>
+                  <span className={`camp-num ${c.convertidos?'':'is-zero'}`} data-label="Conv.">{c.convertidos}</span>
+                  <span className={`camp-num ${c.convertidos?'':'is-zero'}`} data-label="Taxa">{fmtPct(taxa)}</span>
+                </div>
+              ); })}
+            </div>
+          )}
+        </div>
+        {recentLeads.length>0&&(
+          <div className="card card-flush">
+            <h2 className="card-title" style={{paddingBottom:16,marginBottom:0}}>Leads do período<small>{recentLeads.length<totalLeads?`${recentLeads.length} mais recentes de ${totalLeads}`:`${totalLeads} no total`}</small></h2>
+            <div className="table-wrap"><table><thead><tr><th>Nome</th><th>Clínica</th><th>Status</th><th>Fonte</th><th>Data</th></tr></thead><tbody>{recentLeads.map(l=>(<tr key={l.id}><td><div className="cell-person"><Avatar name={l.nome} size="sm"/><span className="cell-strong">{l.nome||'—'}</span></div></td><td>{l.nome_clinica||'—'}</td><td><StatusBadge status={l.status}/></td><td>{l.utm_source||l.utm_campaign||'Direto'}</td><td className="cell-muted">{timeAgo(l.created_at)}</td></tr>))}</tbody></table></div>
+          </div>
         )}
-      </div>
+      </>)}
+      {tip.node}
     </div>
   );
 }

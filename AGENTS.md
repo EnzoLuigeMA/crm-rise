@@ -14,6 +14,18 @@ Arquivo de passagem entre agentes (Claude Code e Codex). Atualize ao concluir um
 - 11/12/2026: a pedido do dono, todos os leads em aberto (novo/agendado/proposta_enviada, 18) foram marcados `perdido`, com nota em `crm_atividades` e backup em `chronos_bkp.leads_status_20261211` (schema sem acesso pela API).
 - Todo INSERT em `leads_rise_hub` (exceto Meta lead form) dispara aviso no grupo Corporate do WhatsApp. Testes: em transação com rollback e `alter table … disable trigger atualizasupabaserise` dentro dela.
 
+## Dashboard por período (branch `feat/dashboard-periodo`, preview — NÃO está na `main`)
+
+- Seletor de período no cabeçalho do Dashboard (`PeriodControl`): meses com dados + mês atual, "Últimos 30 dias", "Ano de AAAA", "Tudo", com setas de mês anterior/próximo. Padrão = mês atual; escolha salva em `localStorage` (`chronos_dash_period`: `m:AAAA-MM`, `30d`, `y:AAAA`, `all`).
+- Critérios (em `computePeriodStats`): **Leads** = criados no período (`created_at`, sem parciais). **Conversões / valor convertido** = leads hoje `convertido`, na data da atividade `mudanca_status` para "convertido"; sem atividade, vale `created_at`. **Perdidos** = leads hoje `perdido`, na data da atividade para "perdido"; sem atividade, `created_at`. **Voltaram** = leads com atividade `mudanca_status` de `metadata.origem = 'lead_voltou'` no período (não entram de novo em Leads). **Taxa** = conversões ÷ leads do período. **Abandonos** = parciais criados no período.
+- O encerramento em massa (`metadata.origem` começando com `encerramento_em_massa`) é ignorado como data de perda: aqueles 18 leads contam como perdidos no mês em que foram criados. O `de` dessas atividades ainda serve para saber a etapa alcançada no funil.
+- Atividades antigas não têm `metadata {de, para}`: `parseStatusChange` lê o texto "Status alterado de X para Y" (rótulos de `STATUS_CONFIG`). Se os rótulos mudarem, manter o mapeamento.
+- Comparação: mês fechado vs mês anterior inteiro; mês/ano em andamento vs o mesmo trecho do anterior ("vs 1–11 nov"); 30 dias vs 30 dias anteriores; "Tudo" sem comparação.
+- Única leitura nova: `useStatusHistory` faz um `select lead_id,created_at,descricao,metadata` em `crm_atividades` com `tipo=eq.mudanca_status` ao abrir o Dashboard (e quando muda o número de convertidos/perdidos). Queries existentes e refresh de 30s intactos.
+- Gráficos em SVG/HTML sem biblioteca: série por dia (ou por mês em Ano/Tudo) com conversões sobrepostas no mesmo eixo e alternância Gráfico/Tabela; funil por etapa alcançada (histórico de status) com taxa entre etapas + faixa "situação hoje"; leads por origem (Entrada = `entry_point` com `ENTRY_POINT_LABELS`, ou Fonte = `utm_source`); ranking de campanhas (leads, conversões, taxa). Tooltip único (`useChartTip`) por mouse, toque e teclado. Cores de série `--viz-leads` / `--viz-conv` validadas com o script da skill dataviz.
+- Screenshots (dados fictícios, cópia fora do repo): `docs/dashboard/`.
+- Dados reais hoje: leads de mar–jul/2026; dezembro abre vazio ("Sem leads em dezembro ainda") com atalho para o último mês com leads. Só 1 das 4 conversões tem atividade "para Convertido"; as outras caem na data de criação.
+
 ## Regras do repo
 
 - Single-file sem build: tudo em `index.html` (React 18 via CDN + Babel no navegador).
