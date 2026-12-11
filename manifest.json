@@ -1,12 +1,12 @@
 {
-  "name": "Rise Hub CRM",
-  "short_name": "Rise CRM",
-  "description": "CRM da Rise Hub — gestão de leads, pipeline e campanhas",
+  "name": "Chronos — CRM by Rise Hub",
+  "short_name": "Chronos",
+  "description": "Chronos, o CRM da Rise Hub — gestão de leads, pipeline e campanhas",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07060e",
-  "theme_color": "#07060e",
+  "background_color": "#05020f",
+  "theme_color": "#05020f",
   "categories": [
     "business",
     "productivity"

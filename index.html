@@ -2,188 +2,619 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#07060e">
-<title>Rise Hub — CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05020f">
+<meta name="color-scheme" content="dark">
+<title>Chronos — CRM by Rise Hub</title>
+<meta name="description" content="Chronos, o CRM da Rise Hub: leads, pipeline e campanhas no tempo certo.">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <!-- ===== PWA / APP WEB CONFIG ===== -->
 <link rel="manifest" href="/manifest.json">
-<meta name="application-name" content="Rise CRM">
+<meta name="application-name" content="Chronos">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- iOS / iPhone -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rise CRM">
+<meta name="apple-mobile-web-app-title" content="Chronos">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <!-- Android / Chrome -->
-<meta name="msapplication-TileColor" content="#07060e">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="msapplication-TileColor" content="#05020f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js" crossorigin="anonymous"></script>
 <style>
+/* ============================================================
+   CHRONOS — design tokens (identidade Rise Hub, rebranding 2026)
+   Direção e decisões: ver REBRAND.md
+   ============================================================ */
+:root{
+  /* Marca */
+  --ink:#05020f;
+  --violet:#4F00B6;
+  --purple:#89008B;
+  --magenta:#C20060;
+  --grad:linear-gradient(135deg,#C20060 0%,#89008B 50%,#4F00B6 100%);
+  --grad-line:linear-gradient(90deg,#C20060,#89008B 50%,#4F00B6);
+  --hub:#9a94ff;
+  --magenta-hi:#ff5fa8;
+
+  /* Superfícies (azul-noite violáceo, do mais fundo ao mais alto) */
+  --bg:#05020f;
+  --surface-1:#0a0617;
+  --surface-2:#100b20;
+  --surface-3:#17102c;
+  --surface-4:#1f163a;
+  --line:rgba(160,150,255,.10);
+  --line-strong:rgba(160,150,255,.20);
+
+  /* Texto (todos ≥ 4.5:1 sobre --surface-2) */
+  --text:#f3f0fa;
+  --text-2:#c9c3d6;
+  --text-3:#9a94b4;
+
+  /* Semânticas */
+  --green:#3ddc97;
+  --red:#ff6b7a;
+  --amber:#f5b955;
+  --blue:#6cb6ff;
+  --pink:var(--magenta-hi);
+
+  /* Aliases usados pelas constantes de status no JS (não renomear) */
+  --accent:var(--hub);
+  --accent-light:var(--hub);
+  --text-dim:var(--text-2);
+  --text-muted:var(--text-3);
+  --bg2:var(--surface-1);
+  --bg3:var(--surface-2);
+  --border:var(--line);
+  --border2:var(--line-strong);
+
+  /* Tipografia */
+  --font:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,monospace;
+  --fs-2xs:.6875rem;  /* 11 — rótulos em caixa alta */
+  --fs-xs:.75rem;     /* 12 */
+  --fs-sm:.8125rem;   /* 13 */
+  --fs-base:.875rem;  /* 14 */
+  --fs-md:1rem;       /* 16 */
+  --fs-lg:1.125rem;   /* 18 */
+  --fs-xl:1.5rem;     /* 24 */
+  --fs-2xl:2rem;      /* 32 */
+
+  /* Espaçamento (base 4) */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;
+
+  /* Forma */
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:22px;--r-full:999px;
+  --radius:var(--r-md);--radius-sm:var(--r-sm);--radius-lg:var(--r-lg);
+  --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -12px rgba(0,0,0,.6);
+  --shadow-2:0 24px 64px -16px rgba(0,0,0,.75),0 0 0 1px var(--line);
+  --glow:0 8px 28px -8px rgba(194,0,96,.55),0 4px 18px -6px rgba(79,0,182,.6);
+
+  /* Movimento */
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --t-fast:140ms;--t-med:220ms;--t-slow:420ms;
+
+  /* Layout */
+  --sidebar-w:248px;
+  --topbar-h:56px;
+  --bottomnav-h:0px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+}
+
+/* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px}
-:root{--bg:#07060e;--bg2:#0d0c18;--bg3:#131225;--bg4:#1a1833;--border:#252340;--border2:#302d50;--accent:#9b59b6;--accent2:#8e44ad;--accent-light:#c39bd3;--accent-glow:rgba(155,89,182,.25);--green:#00b894;--green-glow:rgba(0,184,148,.15);--red:#ff6b6b;--red-glow:rgba(255,107,107,.15);--amber:#fdcb6e;--amber-glow:rgba(253,203,110,.15);--blue:#74b9ff;--blue-glow:rgba(116,185,255,.15);--pink:#e74c8b;--text:#f0eef8;--text-dim:#908caa;--text-muted:#5a5678;--radius:12px;--radius-sm:8px;--radius-lg:16px;--sidebar-w:240px;--font:'Plus Jakarta Sans',system-ui,sans-serif}
-html{font-size:15px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
-::selection{background:var(--accent);color:#fff}
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-track{background:var(--bg2)}
-::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
-::-webkit-scrollbar-thumb:hover{background:var(--accent)}
-input,select,textarea,button{font-family:var(--font)}
-.app-layout{display:flex;min-height:100vh}
-.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:50;display:flex;flex-direction:column;transition:transform .3s;padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px)}
-.main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;padding:24px 32px}
-.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
-.sidebar-logo img{width:36px;height:36px;border-radius:8px;flex-shrink:0}
-.sidebar-logo h1{font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.sidebar-logo span{font-size:.7rem;color:var(--text-muted);display:block;-webkit-text-fill-color:var(--text-muted)}
-.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
-.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-sm);color:var(--text-dim);cursor:pointer;transition:all .2s;font-size:.9rem;font-weight:500;border:none;background:none;width:100%;text-align:left}
-.nav-item:hover{color:var(--text);background:var(--bg3)}
-.nav-item.active{color:var(--accent-light);background:rgba(155,89,182,.1);border:1px solid rgba(155,89,182,.15)}
-.nav-item svg{width:18px;height:18px;flex-shrink:0}
-.nav-section{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);padding:16px 14px 6px;font-weight:600}
-.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
-.user-badge{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--bg3)}
-.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--pink));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff;flex-shrink:0}
-.user-info{overflow:hidden}
-.user-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.user-role{font-size:.7rem;color:var(--text-muted)}
-.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
-.page-title{font-size:1.5rem;font-weight:700}
-.page-subtitle{font-size:.85rem;color:var(--text-dim);margin-top:2px}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;transition:border-color .2s}
-.card:hover{border-color:var(--border2)}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
-.stat-card{padding:20px}
-.stat-label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:8px}
-.stat-value{font-size:1.8rem;font-weight:800}
-.stat-change{font-size:.75rem;margin-top:4px;display:flex;align-items:center;gap:4px}
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent;background:var(--bg);color-scheme:dark}
+body{font-family:var(--font);font-size:var(--fs-base);line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;overflow-x:hidden;font-variant-numeric:tabular-nums}
+input,select,textarea,button{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em;line-height:1.2}
+::selection{background:var(--magenta);color:#fff}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--hub);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--hub);background-clip:content-box}
+svg{flex-shrink:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:fixed;top:10px;left:50%;z-index:300;padding:10px 16px;border-radius:var(--r-full);background:#fff;color:var(--ink);font-weight:700;font-size:var(--fs-sm);text-decoration:none;transform:translate(-50%,-200%);transition:transform var(--t-med) var(--ease)}
+.skip-link:focus-visible{transform:translate(-50%,0)}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.eyebrow{font-size:var(--fs-2xs);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+
+/* ---------- Estrutura ---------- */
+.app-layout{min-height:100vh;min-height:100dvh;position:relative}
+.app-layout::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 520px at 78% -12%,rgba(79,0,182,.22),transparent 68%),radial-gradient(700px 480px at 12% 108%,rgba(194,0,96,.10),transparent 70%)}
+.main{position:relative;margin-left:var(--sidebar-w);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;min-width:0}
+.main-content{flex:1;width:100%;max-width:1440px;margin:0 auto;padding:var(--s8) var(--s8) var(--s10);min-width:0}
+.main-content.page-pipeline{max-width:none;height:calc(100vh - var(--topbar-h));height:calc(100dvh - var(--topbar-h));padding-bottom:var(--s4);display:flex;flex-direction:column;overflow:hidden}
+.page-enter{animation:page-in var(--t-slow) var(--ease)}
+.page-fill{flex:1;min-height:0;display:flex;flex-direction:column}
+@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--surface-1),var(--bg));border-right:1px solid var(--line);position:fixed;top:0;left:0;bottom:0;z-index:60;display:flex;flex-direction:column;transition:transform var(--t-med) var(--ease);padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
+.brand{display:flex;align-items:center;gap:var(--s3);padding:18px 20px;height:calc(var(--topbar-h) + 8px)}
+.brand-symbol{height:30px;width:auto}
+.brand-name{font-size:1.05rem;font-weight:700;letter-spacing:.02em;line-height:1.1}
+.brand-by{font-size:.625rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--text-3);margin-top:3px}
+.sidebar-nav{flex:1;padding:var(--s2) var(--s3);display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section{font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.14em;color:var(--text-3);padding:var(--s4) var(--s3) var(--s2);font-weight:600}
+.nav-item{position:relative;display:flex;align-items:center;gap:var(--s3);min-height:40px;padding:0 var(--s3);border-radius:var(--r-sm);color:var(--text-2);font-size:var(--fs-base);font-weight:500;border:1px solid transparent;background:none;width:100%;text-align:left;transition:color var(--t-fast),background var(--t-fast)}
+.nav-item svg{width:18px;height:18px;opacity:.85}
+.nav-item:hover{color:var(--text);background:var(--surface-2)}
+.nav-item.active{color:var(--text);background:var(--surface-3);border-color:var(--line);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:-13px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--grad)}
+.nav-item.active svg{opacity:1;color:var(--magenta-hi)}
+.nav-count{margin-left:auto;min-width:22px;text-align:center;border-radius:var(--r-full);padding:1px 7px;font-size:var(--fs-2xs);font-weight:700;background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+.sidebar-footer{padding:var(--s3);border-top:1px solid var(--line);display:flex;align-items:center;gap:var(--s2)}
+.user-badge{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px}
+.user-info{overflow:hidden;min-width:0}
+.user-name{font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:var(--fs-2xs);color:var(--text-3)}
+.avatar{--sz:32px;width:var(--sz);height:var(--sz);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:calc(var(--sz) * .38);color:var(--text);background:linear-gradient(135deg,rgba(194,0,96,.35),rgba(79,0,182,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.avatar.lg{--sz:44px}
+.avatar.sm{--sz:26px}
+
+/* ---------- Topbar ---------- */
+.topbar{position:sticky;top:0;z-index:40;height:calc(var(--topbar-h) + var(--safe-t));padding:var(--safe-t) var(--s8) 0;display:flex;align-items:center;gap:var(--s4);background:rgba(5,2,15,.72);-webkit-backdrop-filter:saturate(140%) blur(14px);backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid var(--line)}
+.topbar .topbar-menu,.topbar-brand{display:none}
+.topbar-crumb{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-sm);color:var(--text-3);min-width:0}
+.topbar-crumb strong{color:var(--text);font-weight:600}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:var(--s4);font-size:var(--fs-xs);color:var(--text-3)}
+.live{display:inline-flex;align-items:center;gap:var(--s2);padding:4px 10px;border-radius:var(--r-full);border:1px solid var(--line);color:var(--text-2);font-weight:500}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(61,220,151,.5);animation:live 2.4s ease-out infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(61,220,151,.5)}70%,100%{box-shadow:0 0 0 7px rgba(61,220,151,0)}}
+.icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);transition:color var(--t-fast),background var(--t-fast),border-color var(--t-fast)}
+.icon-btn:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-3)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.ghost{border-color:transparent;background:transparent}
+.icon-btn.ghost:hover{background:var(--surface-3)}
+.icon-btn.sm{width:32px;height:32px}
+.icon-btn.sm svg{width:16px;height:16px}
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav{display:none}
+
+/* ---------- Cabeçalho de página ---------- */
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:var(--s6);gap:var(--s4);flex-wrap:wrap}
+.page-title{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.page-subtitle{font-size:var(--fs-sm);color:var(--text-3);margin-top:4px}
+.page-actions{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+
+/* ---------- Cartões ---------- */
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);box-shadow:var(--shadow-1)}
+.card-title{font-size:var(--fs-base);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4)}
+.card-title small{font-size:var(--fs-xs);font-weight:500;color:var(--text-3)}
+.card-flush{padding:0;overflow:hidden}
+.card-flush .card-title{padding:var(--s5) var(--s5) 0}
+.card-flush .table-wrap{border:0;border-radius:0;border-top:1px solid var(--line)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.stack{display:flex;flex-direction:column;gap:var(--s4)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s4)}
+.stat-card{position:relative;padding:var(--s5);overflow:hidden;transition:border-color var(--t-med),transform var(--t-med) var(--ease)}
+.stat-card::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--grad-line);opacity:0;transition:opacity var(--t-med)}
+.stat-card:hover{border-color:var(--line-strong)}
+.stat-card:hover::after{opacity:.9}
+.stat-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s4)}
+.stat-label{font-size:var(--fs-2xs);color:var(--text-3);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+.stat-icon{--c:var(--hub);width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.stat-icon svg{width:16px;height:16px}
+.stat-value{font-size:var(--fs-2xl);font-weight:300;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.stat-value small{font-size:.5em;font-weight:500;color:var(--text-3);letter-spacing:0;margin-right:4px}
+.stat-change{font-size:var(--fs-xs);margin-top:var(--s2);color:var(--text-3)}
 .stat-change.up{color:var(--green)}
-.stat-change.down{color:var(--red)}
-.stat-icon{width:40px;height:40px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid transparent;white-space:nowrap}
-.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn-primary:hover{background:var(--accent2);box-shadow:0 0 20px var(--accent-glow)}
-.btn-secondary{background:var(--bg3);color:var(--text-dim);border-color:var(--border)}
-.btn-secondary:hover{color:var(--text);border-color:var(--border2)}
-.btn-ghost{background:transparent;color:var(--text-dim);padding:6px 10px}
-.btn-ghost:hover{color:var(--text);background:var(--bg3)}
-.btn-sm{padding:5px 10px;font-size:.8rem}
-.btn-danger{background:rgba(255,107,107,.1);color:var(--red);border-color:rgba(255,107,107,.2)}
-.btn-danger:hover{background:rgba(255,107,107,.2)}
-.btn-success{background:rgba(0,184,148,.1);color:var(--green);border-color:rgba(0,184,148,.2)}
-.btn-success:hover{background:rgba(0,184,148,.2)}
-.table-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+.stat-value.tone-green,.stat-value.tone-amber{color:var(--c)}
+.stat-feature{background:linear-gradient(160deg,rgba(194,0,96,.16),rgba(79,0,182,.20) 60%,var(--surface-1));border-color:rgba(160,150,255,.22)}
+.stat-feature::after{opacity:.9}
+.stat-feature .stat-icon{background:var(--grad);color:#fff}
+
+/* ---------- Botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:38px;padding:0 var(--s4);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:600;border:1px solid transparent;white-space:nowrap;text-decoration:none;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast),box-shadow var(--t-med),transform var(--t-fast),filter var(--t-fast)}
+.btn svg{width:16px;height:16px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),var(--glow)}
+.btn-secondary{background:var(--surface-2);color:var(--text-2);border-color:var(--line)}
+.btn-secondary:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-3)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{color:var(--text);background:var(--surface-3)}
+.btn-sm{min-height:32px;padding:0 var(--s3);font-size:var(--fs-xs)}
+.btn-lg{min-height:48px;font-size:var(--fs-base);border-radius:var(--r-md)}
+.btn-block{width:100%}
+.btn-danger{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.btn-danger:hover{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.btn-success{background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.btn-success:hover{background:color-mix(in srgb,var(--green) 20%,transparent)}
+
+/* ---------- Tabelas ---------- */
+.table-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface-1);-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse}
-th{background:var(--bg3);padding:12px 16px;text-align:left;font-size:.75rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border-bottom:1px solid var(--border)}
-td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+th{padding:10px var(--s4);text-align:left;font-size:var(--fs-2xs);font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;border-bottom:1px solid var(--line);background:rgba(160,150,255,.03)}
+td{padding:11px var(--s4);border-bottom:1px solid var(--line);font-size:var(--fs-sm);white-space:nowrap;color:var(--text-2)}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(155,89,182,.03)}
-th:first-child{border-radius:var(--radius-lg) 0 0 0}
-th:last-child{border-radius:0 var(--radius-lg) 0 0}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
-.badge-novo{background:rgba(116,185,255,.15);color:var(--blue)}
-.badge-contatado{background:rgba(253,203,110,.15);color:var(--amber)}
-.badge-agendado{background:rgba(155,89,182,.15);color:var(--accent-light)}
-.badge-convertido{background:rgba(0,184,148,.15);color:var(--green)}
-.badge-perdido{background:rgba(255,107,107,.15);color:var(--red)}
-.badge-pausado{background:rgba(144,140,170,.15);color:var(--text-dim)}
-.badge-proposta{background:rgba(231,76,139,.15);color:var(--pink)}
-.badge-parcial{background:rgba(253,203,110,.12);color:var(--amber);border:1px dashed rgba(253,203,110,.55)}
-.kanban-board{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;height:calc(100vh - 140px);cursor:grab;-webkit-user-select:none;-moz-user-select:none;user-select:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+tbody tr{transition:background var(--t-fast)}
+tbody tr:hover td{background:rgba(160,150,255,.045)}
+td.cell-strong,td .cell-strong{color:var(--text);font-weight:600}
+td.cell-muted{color:var(--text-3)}
+td.cell-num{font-weight:700;color:var(--text)}
+.cell-person{display:flex;align-items:center;gap:10px;min-width:0}
+.cell-stack{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.cell-sub{font-size:var(--fs-xs);color:var(--text-3);font-weight:400}
+.cell-empty{text-align:center;padding:var(--s10) var(--s4) !important;color:var(--text-3)}
+.link-wa{color:var(--green);text-decoration:none}
+.link-wa:hover{text-decoration:underline}
+.row-actions{display:flex;gap:2px;align-items:center}
+
+/* ---------- Badges ---------- */
+.badge{--c:var(--text-3);display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:var(--r-full);font-size:var(--fs-xs);font-weight:600;line-height:1.5;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.badge-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge-novo{--c:var(--blue)}
+.badge-contatado{--c:var(--amber)}
+.badge-agendado{--c:var(--hub)}
+.badge-proposta{--c:var(--magenta-hi)}
+.badge-pausado{--c:var(--text-3)}
+.badge-convertido{--c:var(--green)}
+.badge-perdido{--c:var(--red)}
+.badge-parcial{--c:var(--amber);background:transparent;border:1px dashed color-mix(in srgb,var(--amber) 65%,transparent)}
+.badge-parcial.badge-dot::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+.badge-count{min-width:28px;justify-content:center}
+
+/* ---------- Kanban ---------- */
+.kanban-board{flex:1;min-height:0;display:flex;gap:var(--s3);overflow-x:auto;padding-bottom:var(--s2);cursor:grab;-webkit-user-select:none;-moz-user-select:none;user-select:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .kanban-board.is-dragging{cursor:grabbing;scroll-behavior:auto}
 .kanban-board.is-dragging .kanban-card{pointer-events:none}
-.kanban-col{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px;display:flex;flex-direction:column;min-width:220px;flex:1;height:100%;overflow:hidden}
-.kanban-col-header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 12px;border-bottom:1px solid var(--border);margin-bottom:8px;flex-shrink:0}
-.kanban-col-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.kanban-col-count{font-size:.7rem;background:var(--bg3);padding:2px 8px;border-radius:10px;color:var(--text-muted);font-weight:600}
-.kanban-cards{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0}
-.kanban-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;cursor:grab;transition:all .2s}
-.kanban-card:hover{border-color:var(--accent);box-shadow:0 0 15px var(--accent-glow)}
-.kanban-card.dragging{opacity:.5;transform:rotate(2deg)}
-.kanban-card-name{font-size:.85rem;font-weight:600;margin-bottom:4px}
-.kanban-card-clinic{font-size:.75rem;color:var(--text-dim);margin-bottom:6px}
-.kanban-card-meta{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--text-muted);flex-wrap:wrap}
-.kanban-card-tag{padding:1px 6px;border-radius:4px;background:rgba(155,89,182,.1);color:var(--accent-light);font-size:.65rem}
-.form-group{margin-bottom:16px}
-.form-label{display:block;font-size:.8rem;font-weight:600;color:var(--text-dim);margin-bottom:6px}
-.form-input{width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:.9rem;transition:border-color .2s;outline:none}
-.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
-.form-input::placeholder{color:var(--text-muted)}
-select.form-input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235a5678' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-textarea.form-input{min-height:80px;resize:vertical}
-.modal-overlay{position:fixed;inset:0;background:rgba(7,6,14,.85);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px);animation:fadeIn .2s}
-.modal-content{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);width:100%;max-width:600px;max-height:85vh;overflow-y:auto;animation:slideUp .3s}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
-.modal-title{font-size:1.1rem;font-weight:700}
-.modal-body{padding:24px}
-.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.kanban-col{--c:var(--text-3);background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r-lg);display:flex;flex-direction:column;min-width:252px;flex:1;overflow:hidden;transition:border-color var(--t-fast),background var(--t-fast)}
+.kanban-col.drag-over{border-color:var(--c);background:color-mix(in srgb,var(--c) 6%,var(--surface-1))}
+.kanban-col-header{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s3) var(--s3) var(--s3) var(--s4);border-bottom:1px solid var(--line);flex-shrink:0;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--c) 70%,transparent)}
+.kanban-col-title{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text);white-space:nowrap}
+.kanban-col-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
+.kanban-col-tools{display:flex;align-items:center;gap:6px}
+.kanban-col-count{font-size:var(--fs-2xs);background:var(--surface-3);padding:2px 8px;border-radius:var(--r-full);color:var(--text-2);font-weight:700}
+.kanban-add{width:28px;height:28px;border-radius:var(--r-sm);border:1px dashed var(--line-strong);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-3);transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast)}
+.kanban-add svg{width:14px;height:14px}
+.kanban-add:hover{color:var(--text);border-color:var(--hub);background:var(--surface-3)}
+.kanban-cards{flex:1;display:flex;flex-direction:column;gap:var(--s2);overflow-y:auto;min-height:0;padding:var(--s3)}
+.kanban-card{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3);cursor:grab;transition:border-color var(--t-fast),transform var(--t-med) var(--ease),box-shadow var(--t-med),background var(--t-fast)}
+.kanban-card:hover{border-color:var(--line-strong);background:var(--surface-3);transform:translateY(-1px);box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+.kanban-card.dragging{opacity:.45;transform:rotate(1.5deg)}
+.kanban-card-name{font-size:var(--fs-sm);font-weight:600;color:var(--text);margin-bottom:2px}
+.kanban-card-clinic{font-size:var(--fs-xs);color:var(--text-3);margin-bottom:var(--s2)}
+.kanban-card-meta{display:flex;align-items:center;gap:6px;font-size:var(--fs-2xs);color:var(--text-3);flex-wrap:wrap}
+.kanban-card-meta .time{display:inline-flex;align-items:center;gap:4px;margin-right:auto}
+.kanban-card-meta .time svg{width:11px;height:11px}
+.kanban-card-tag{--c:var(--hub);padding:1px 7px;border-radius:5px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);font-size:var(--fs-2xs);font-weight:600}
+.kanban-empty{padding:var(--s6) var(--s3);text-align:center;color:var(--text-3);font-size:var(--fs-xs);border:1px dashed var(--line);border-radius:var(--r-md)}
+
+/* ---------- Formulários ---------- */
+.form-group{margin-bottom:var(--s4)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.form-label{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--text-2);margin-bottom:6px}
+.form-input{width:100%;min-height:40px;padding:8px var(--s3);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-sm);color:var(--text);font-size:var(--fs-base);transition:border-color var(--t-fast),box-shadow var(--t-fast),background var(--t-fast);outline:none}
+.form-input:hover{border-color:rgba(160,150,255,.32)}
+.form-input:focus,.form-input:focus-visible{border-color:var(--hub);box-shadow:0 0 0 3px rgba(154,148,255,.22);background:var(--surface-3)}
+.form-input::placeholder{color:var(--text-3);opacity:.75}
+select.form-input{cursor:pointer;appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a94b4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select.form-input option{background:var(--surface-2);color:var(--text)}
+textarea.form-input{min-height:84px;resize:vertical;line-height:1.5}
+input[type="datetime-local"].form-input{color-scheme:dark}
+.input-affix{position:relative}
+.input-affix .form-input{padding-right:84px}
+.input-affix button{position:absolute;right:4px;top:4px;bottom:4px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-3);font-size:var(--fs-xs);font-weight:600}
+.input-affix button:hover{color:var(--text);background:var(--surface-4)}
 .search-bar{position:relative}
 .search-bar input{padding-left:36px}
-.search-bar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted)}
-.filters-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.filter-chip{display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:.8rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text-dim);transition:all .2s}
-.filter-chip:hover,.filter-chip.active{border-color:var(--accent);color:var(--accent-light);background:rgba(155,89,182,.08)}
-.chart-bar-group{margin-bottom:12px}
-.chart-bar-label{font-size:.75rem;color:var(--text-dim);margin-bottom:4px;display:flex;justify-content:space-between}
-.chart-bar-track{height:24px;background:var(--bg);border-radius:4px;overflow:hidden;position:relative}
-.chart-bar-fill{height:100%;border-radius:4px;transition:width .6s ease-out;position:relative}
-.chart-bar-fill::after{content:attr(data-value);position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.7rem;font-weight:700;color:#fff}
-.timeline{position:relative;padding-left:24px}
-.timeline::before{content:'';position:absolute;left:8px;top:4px;bottom:4px;width:1px;background:var(--border)}
-.timeline-item{position:relative;padding-bottom:16px}
-.timeline-dot{position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--border);background:var(--bg2)}
-.timeline-dot.nota{border-color:var(--blue);background:rgba(116,185,255,.2)}
-.timeline-dot.whatsapp{border-color:var(--green);background:rgba(0,184,148,.2)}
-.timeline-dot.ligacao{border-color:var(--amber);background:rgba(253,203,110,.2)}
-.timeline-dot.reuniao{border-color:var(--accent);background:rgba(155,89,182,.2)}
-.timeline-dot.mudanca_status{border-color:var(--pink);background:rgba(231,76,139,.2)}
-.timeline-time{font-size:.7rem;color:var(--text-muted);margin-bottom:2px}
-.timeline-text{font-size:.85rem;color:var(--text-dim)}
-.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
-.login-page::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 600px 600px at 30% 20%,rgba(155,89,182,.06) 0%,transparent 70%),radial-gradient(ellipse 400px 400px at 70% 80%,rgba(231,76,139,.04) 0%,transparent 70%);pointer-events:none}
-.login-card{width:100%;max-width:400px;position:relative;z-index:1}
-.login-logo{text-align:center;margin-bottom:32px}
-.login-logo h1{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:16px}
-.login-logo p{color:var(--text-muted);font-size:.85rem;margin-top:4px}
-.login-error{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:.85rem;color:var(--red)}
-.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
-.empty-state svg{width:48px;height:48px;margin-bottom:16px;opacity:.4}
-.empty-state p{font-size:.9rem}
-.toast-container{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
-.toast{padding:12px 20px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:500;animation:slideUp .3s;box-shadow:0 8px 32px rgba(0,0,0,.3)}
-.toast-success{background:var(--green);color:#fff}
-.toast-error{background:var(--red);color:#fff}
-.toast-info{background:var(--accent);color:#fff}
-.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+.search-bar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-3);pointer-events:none}
+.filters-row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin-bottom:var(--s4)}
+.filter-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 var(--s4);border-radius:var(--r-full);font-size:var(--fs-sm);font-weight:500;background:var(--surface-1);border:1px solid var(--line);color:var(--text-2);transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast)}
+.filter-chip:hover{color:var(--text);border-color:var(--line-strong)}
+.filter-chip.active{color:var(--text);border-color:rgba(154,148,255,.55);background:var(--surface-3);font-weight:600}
+
+/* ---------- Modal ---------- */
+.modal-overlay,.scrim{position:fixed;inset:0;background:rgba(3,1,10,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn var(--t-med) both}
+.modal-overlay{z-index:100;display:flex;align-items:center;justify-content:center;padding:var(--s6)}
+.scrim{z-index:55}
+.scrim.over-panel{z-index:75}
+.modal-content{position:relative;background:var(--surface-1);border:1px solid var(--line-strong);border-radius:var(--r-xl);width:100%;max-width:560px;max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-2);animation:slideUp var(--t-slow) var(--ease) both}
+.modal-content::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--grad-line)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s5) var(--s6);border-bottom:1px solid var(--line)}
+.modal-title{font-size:var(--fs-md);font-weight:700}
+.modal-body{padding:var(--s6);overflow-y:auto}
+.modal-footer{padding:var(--s4) var(--s6);border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:var(--s2);background:rgba(160,150,255,.025)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- Barras / funil ---------- */
+.funnel-strip{display:flex;gap:3px;height:10px;margin-bottom:var(--s5)}
+.funnel-strip span{--c:var(--text-3);min-width:6px;border-radius:3px;background:var(--c);transition:flex-grow var(--t-slow) var(--ease)}
+.funnel-strip.is-empty{background:var(--surface-3);border-radius:3px}
+.bar-row{--c:var(--hub);display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;align-items:center;gap:var(--s3);padding:7px 0}
+.bar-label{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-sm);color:var(--text-2);min-width:0}
+.bar-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
+.bar-track{height:6px;background:var(--surface-3);border-radius:var(--r-full);overflow:hidden}
+.bar-fill{height:100%;border-radius:var(--r-full);background:var(--c);transition:width var(--t-slow) var(--ease)}
+.bar-value{font-size:var(--fs-sm);font-weight:700;color:var(--text);min-width:28px;text-align:right}
+.rank-row{padding:9px 0}
+.rank-row + .rank-row{border-top:1px solid var(--line)}
+.rank-head{display:flex;align-items:baseline;gap:var(--s3);margin-bottom:6px}
+.rank-n{font-size:var(--fs-2xs);font-weight:700;color:var(--text-3);width:18px}
+.rank-name{flex:1;font-size:var(--fs-sm);font-weight:600;color:var(--text)}
+.rank-meta{font-size:var(--fs-xs);color:var(--text-3);white-space:nowrap}
+.rank-meta b{color:var(--text);font-weight:700}
+.rank-row .bar-fill{background:var(--grad-line)}
+
+/* ---------- Linha do tempo ---------- */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line-strong)}
+.timeline-item{position:relative;padding-bottom:var(--s4)}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-dot{--c:var(--text-3);position:absolute;left:-22px;top:4px;width:11px;height:11px;border-radius:50%;border:2px solid var(--c);background:var(--surface-1)}
+.timeline-dot.nota{--c:var(--blue)}
+.timeline-dot.whatsapp{--c:var(--green)}
+.timeline-dot.ligacao{--c:var(--amber)}
+.timeline-dot.reuniao{--c:var(--hub)}
+.timeline-dot.mudanca_status{--c:var(--magenta-hi)}
+.timeline-dot.email{--c:var(--blue)}
+.timeline-dot.tarefa{--c:var(--green)}
+.timeline-time{font-size:var(--fs-2xs);color:var(--text-3);margin-bottom:2px}
+.timeline-time b{color:var(--text-2);font-weight:600}
+.by-system{color:var(--hub);font-weight:600}
+.timeline-text{font-size:var(--fs-sm);color:var(--text-2);word-break:break-word}
+
+/* ---------- Estados: vazio, carregando, erro ---------- */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--s2);padding:56px var(--s5);color:var(--text-3)}
+.empty-state.compact{padding:var(--s6) var(--s4)}
+.empty-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s2);color:var(--hub);background:color-mix(in srgb,var(--hub) 10%,transparent);border:1px solid var(--line)}
+.empty-icon svg{width:22px;height:22px}
+.empty-title{font-size:var(--fs-base);font-weight:600;color:var(--text)}
+.empty-state p{font-size:var(--fs-sm);max-width:340px}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}
-.loading-screen .spinner{width:32px;height:32px;border-width:3px}
-.detail-panel{position:fixed;top:0;right:0;bottom:0;width:500px;max-width:90vw;background:var(--bg2);border-left:1px solid var(--border);z-index:80;overflow-y:auto;animation:slideLeft .3s;box-shadow:-8px 0 32px rgba(0,0,0,.3);padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px)}
-@keyframes slideLeft{from{transform:translateX(100%)}to{transform:translateX(0)}}
-.detail-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1}
-.detail-body{padding:24px}
-.detail-section{margin-bottom:24px}
-.detail-section-title{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:12px}
-.detail-field{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(37,35,64,.5);gap:12px}
-.detail-field-label{font-size:.8rem;color:var(--text-muted);flex-shrink:0}
-.detail-field-value{font-size:.85rem;font-weight:500;text-align:right;max-width:60%;word-break:break-word}
-.mobile-toggle{display:none;position:fixed;top:14px;left:14px;z-index:60;background:linear-gradient(135deg,var(--accent),var(--pink));border:none;border-radius:14px;padding:0;width:48px;height:48px;cursor:pointer;color:#fff;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(155,89,182,.5),0 2px 8px rgba(0,0,0,.4);transition:transform .15s}
-.mobile-toggle:active{transform:scale(.92)}
-.mobile-toggle svg{width:24px;height:24px;stroke-width:2.5}
-.mobile-toggle::after{content:'';position:absolute;inset:-3px;border-radius:17px;border:2px solid rgba(155,89,182,.3);animation:pulse-ring 2s ease-out infinite}
-@keyframes pulse-ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.25);opacity:0}}
-@media(max-width:1200px){.kanban-board{flex-wrap:nowrap}.detail-panel{width:440px}}
-@media(max-width:900px){:root{--sidebar-w:0px}.sidebar{transform:translateX(-100%);width:260px}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0;padding:calc(env(safe-area-inset-top, 0px) + 64px) calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 16px) calc(env(safe-area-inset-left, 0px) + 16px)}.mobile-toggle{display:flex;top:calc(env(safe-area-inset-top, 0px) + 10px);left:calc(env(safe-area-inset-left, 0px) + 14px)}.kanban-board{height:calc(100vh - 180px)}.kanban-col{min-width:78vw;max-width:78vw}.stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat-card{padding:14px}.stat-value{font-size:1.4rem}.stat-label{font-size:.65rem}.detail-panel{width:100vw;max-width:100vw}.page-header{flex-direction:column;align-items:stretch;gap:10px}.page-title{font-size:1.25rem}.page-subtitle{font-size:.75rem}.table-wrap{font-size:.75rem}th,td{padding:8px 10px;font-size:.75rem}.filters-row{gap:6px}.filters-row .search-bar{flex:1 1 100%;max-width:100%}.filters-row select{flex:1}.modal-overlay{padding:12px}.modal-content{max-height:92vh}.modal-body{padding:16px}.modal-header{padding:14px 18px}.modal-footer{padding:12px 18px;flex-direction:column-reverse}.modal-footer .btn{width:100%;justify-content:center}}
-@media(max-width:600px){html{font-size:14px}.stats-grid{grid-template-columns:1fr;gap:8px}.stat-card{padding:12px}.stat-value{font-size:1.3rem}.main-content{padding:calc(env(safe-area-inset-top, 0px) + 60px) calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 12px) calc(env(safe-area-inset-left, 0px) + 12px)}.kanban-board{height:calc(100vh - 190px);gap:8px}.kanban-col{min-width:82vw;max-width:82vw;padding:10px}.kanban-col-header{padding:6px 4px 10px}.kanban-col-title{font-size:.72rem}.kanban-card{padding:10px}.kanban-card-name{font-size:.82rem}.kanban-card-clinic{font-size:.7rem}.kanban-card-meta{font-size:.65rem;gap:6px}.kanban-card-tag{font-size:.6rem;padding:1px 5px}.sidebar{width:88vw;max-width:280px}.sidebar-logo{padding:18px 16px}.sidebar-logo h1{font-size:1rem}.nav-item{padding:9px 12px;font-size:.85rem}.detail-header{padding:14px 16px}.detail-body{padding:14px}.detail-section{margin-bottom:18px}.detail-section-title{font-size:.68rem;margin-bottom:8px}.detail-field{padding:6px 0;font-size:.78rem}.detail-field-label{font-size:.72rem}.detail-field-value{font-size:.78rem;max-width:55%}.toast-container{bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);right:12px;left:12px}.toast{font-size:.78rem;padding:10px 14px}.btn{padding:7px 12px;font-size:.78rem}.btn-sm{padding:5px 9px;font-size:.7rem}.page-header > div:last-child{display:flex;width:100%;gap:6px}.page-header > div:last-child .btn{flex:1;justify-content:center}.mobile-toggle{top:calc(env(safe-area-inset-top, 0px) + 8px);left:calc(env(safe-area-inset-left, 0px) + 12px);width:44px;height:44px}.login-logo h1{font-size:1.4rem}.login-logo img{width:64px !important;height:64px !important}}
-@media(max-width:400px){html{font-size:13px}.main-content{padding:calc(env(safe-area-inset-top, 0px) + 58px) calc(env(safe-area-inset-right, 0px) + 8px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 8px)}.kanban-col{min-width:86vw;max-width:86vw}.page-title{font-size:1.1rem}.stat-value{font-size:1.2rem}}
+.prism-loader{display:inline-flex;align-items:center;gap:5px;height:34px}
+.prism-loader i{width:7px;border-radius:2px;background:var(--grad);clip-path:polygon(50% 0,100% 14%,100% 86%,50% 100%,0 86%,0 14%);animation:prism 1.1s var(--ease) infinite}
+.prism-loader i:nth-child(1),.prism-loader i:nth-child(3){height:18px}
+.prism-loader i:nth-child(2){height:34px;animation-delay:.12s}
+.prism-loader i:nth-child(3){animation-delay:.24s}
+@keyframes prism{0%,100%{transform:scaleY(.55);opacity:.45}45%{transform:scaleY(1);opacity:1}}
+.loading-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--s4);padding:var(--s6);color:var(--text-3);font-size:var(--fs-sm)}
+.error-card{text-align:center;max-width:420px}
+.error-card .brand-symbol{height:44px;margin-bottom:var(--s4);opacity:.9}
+.error-card h1{font-size:var(--fs-lg);color:var(--text);margin-bottom:var(--s2)}
+.error-card p{margin-bottom:var(--s5)}
+.alert{display:flex;align-items:flex-start;gap:var(--s2);border-radius:var(--r-sm);padding:10px var(--s3);font-size:var(--fs-sm);margin-bottom:var(--s4)}
+.alert svg{width:16px;height:16px;margin-top:2px}
+.alert-error{color:#ffb3bb;background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}
+
+/* ---------- Toasts ---------- */
+.toast-container{position:fixed;bottom:var(--s6);right:var(--s6);z-index:200;display:flex;flex-direction:column;gap:var(--s2);pointer-events:none}
+.toast{--c:var(--hub);display:flex;align-items:center;gap:10px;max-width:380px;padding:11px var(--s4) 11px var(--s3);border-radius:var(--r-md);font-size:var(--fs-sm);font-weight:500;color:var(--text);background:var(--surface-3);border:1px solid var(--line-strong);box-shadow:var(--shadow-2);animation:slideUp var(--t-slow) var(--ease) both}
+.toast-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.toast-icon svg{width:12px;height:12px;stroke-width:3}
+.toast-success{--c:var(--green)}
+.toast-error{--c:var(--red)}
+.toast-info{--c:var(--hub)}
+
+/* ---------- Painel do lead ---------- */
+.detail-panel{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:100vw;background:var(--surface-1);border-left:1px solid var(--line-strong);z-index:80;overflow-y:auto;animation:slideLeft var(--t-slow) var(--ease) both;box-shadow:-24px 0 64px -16px rgba(0,0,0,.8);padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
+@keyframes slideLeft{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.detail-header{padding:var(--s5) var(--s6);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:var(--s3);position:sticky;top:0;background:rgba(10,6,23,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:1}
+.detail-header::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--grad-line)}
+.detail-heading{flex:1;min-width:0}
+.detail-name{font-size:var(--fs-lg);font-weight:700;letter-spacing:-.01em;line-height:1.2;word-break:break-word}
+.detail-sub{font-size:var(--fs-sm);color:var(--text-3);margin-top:2px}
+.detail-quick{display:flex;gap:var(--s2);flex-wrap:wrap;padding:var(--s4) var(--s6);border-bottom:1px solid var(--line);background:rgba(160,150,255,.025)}
+.detail-body{padding:var(--s6)}
+.detail-section{margin-bottom:var(--s6)}
+.detail-section:last-child{margin-bottom:0}
+.detail-section-title{font-size:var(--fs-2xs);font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--text-3);margin-bottom:var(--s3)}
+.detail-field{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);gap:var(--s4)}
+.detail-field:last-child{border-bottom:0}
+.detail-field-label{font-size:var(--fs-sm);color:var(--text-3);flex-shrink:0}
+.detail-field-value{font-size:var(--fs-sm);font-weight:500;color:var(--text);text-align:right;max-width:62%;word-break:break-word}
+.detail-field-value.is-long{font-size:var(--fs-xs);max-width:66%;color:var(--text-2)}
+.detail-field-value.tone-green,.detail-field-value.tone-red,.detail-field-value.tone-amber{color:var(--c);font-weight:700}
+.detail-field-value a{color:var(--hub);text-decoration:none}
+.detail-field-value a:hover{text-decoration:underline}
+.detail-field-value a.link-wa{color:var(--green)}
+.status-picker{display:flex;gap:6px;flex-wrap:wrap}
+.status-chip{--c:var(--text-3);display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 var(--s3);border-radius:var(--r-full);border:1px solid var(--line);background:transparent;color:var(--text-2);font-size:var(--fs-xs);font-weight:600;transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast)}
+.status-chip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
+.status-chip:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-3)}
+.status-chip.active{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.score-block{display:flex;align-items:center;gap:var(--s4)}
+.score-ring{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--fs-lg);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
+.score-hint{font-size:var(--fs-xs);color:var(--text-3);margin-top:6px}
+.inline-form{display:flex;gap:var(--s2);align-items:center}
+.inline-form .form-input{flex:1;min-width:0}
+.inline-form .prefix{color:var(--text-3);font-size:var(--fs-base);font-weight:500}
+.code-block{background:var(--bg);border:1px solid var(--line);padding:var(--s4);border-radius:var(--r-sm);font-family:var(--mono);font-size:var(--fs-sm);color:var(--hub);word-break:break-all;line-height:1.6}
+.code-block span{color:var(--green)}
+.help{font-size:var(--fs-sm);color:var(--text-3)}
+.note-text{font-size:var(--fs-sm);color:var(--text-2);white-space:pre-wrap;word-break:break-word;line-height:1.6;padding:var(--s3) var(--s4);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}
+
+/* ---------- Itens de lista (tarefas / parciais) ---------- */
+.list{display:flex;flex-direction:column;gap:var(--s2)}
+.list-item{--c:var(--text-3);position:relative;display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--s4) var(--s3) var(--s5);background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r-md);transition:border-color var(--t-fast),background var(--t-fast)}
+.list-item::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.list-item:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.list-item.is-parcial{--c:var(--amber);border-style:dashed}
+.list-main{flex:1;min-width:0}
+.list-title{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-size:var(--fs-base);font-weight:600;color:var(--text)}
+.list-title svg{width:15px;height:15px;color:var(--text-3)}
+.list-item.is-done .list-title{text-decoration:line-through;color:var(--text-3)}
+.list-desc{font-size:var(--fs-sm);color:var(--text-3);margin-top:2px;word-break:break-word}
+.list-meta{display:flex;gap:var(--s2);margin-top:6px;font-size:var(--fs-xs);color:var(--text-3);flex-wrap:wrap;align-items:center}
+.list-meta .lead-ref{color:var(--hub);font-weight:600}
+.list-meta .overdue{color:var(--red);font-weight:600}
+.list-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.check{width:44px;height:44px;margin:-8px -10px -8px -12px;display:flex;align-items:center;justify-content:center;background:none;border:0;flex-shrink:0}
+.check i{width:22px;height:22px;border-radius:7px;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;color:var(--ink);transition:background var(--t-fast),border-color var(--t-fast)}
+.check:hover i{border-color:var(--green)}
+.check i svg{width:13px;height:13px;stroke-width:3.5;opacity:0}
+.check.on i{background:var(--green);border-color:var(--green)}
+.check.on i svg{opacity:1}
+
+/* ---------- Login ---------- */
+.login-page{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,.8fr);background:var(--ink)}
+.login-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;padding:44px 56px;border-right:1px solid var(--line);isolation:isolate}
+.login-brand::before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(52% 46% at 50% 46%,rgba(137,0,139,.34),transparent 72%),radial-gradient(46% 42% at 8% 104%,rgba(194,0,96,.30),transparent 70%),radial-gradient(48% 44% at 96% -6%,rgba(79,0,182,.46),transparent 72%)}
+.login-brand::after{content:'';position:absolute;inset:0;z-index:-1;opacity:.05;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.login-lockup{display:flex;align-items:center;gap:var(--s3)}
+.login-lockup .brand-symbol{height:28px}
+.login-lockup b{font-size:var(--fs-base);font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+.login-lockup span{font-size:var(--fs-2xs);letter-spacing:.22em;text-transform:uppercase;color:var(--text-3);padding-left:var(--s3);border-left:1px solid var(--line-strong)}
+.login-stage{flex:1;position:relative;display:grid;place-items:center;min-height:320px}
+.dial{position:absolute;width:min(72vh,94%);aspect-ratio:1;color:var(--hub);overflow:visible}
+.dial-ticks{transform-origin:50% 50%;animation:dial-spin 240s linear infinite}
+.dial-hand{transform-origin:50% 50%;animation:dial-spin 60s linear infinite}
+@keyframes dial-spin{to{transform:rotate(360deg)}}
+.login-symbol{position:relative;height:min(36vh,330px);width:auto;filter:drop-shadow(0 28px 48px rgba(194,0,96,.32)) drop-shadow(0 -10px 44px rgba(79,0,182,.45))}
+.login-symbol polygon{transform-box:fill-box;transform-origin:50% 100%;animation:prism-rise 1s var(--ease) both}
+.login-symbol polygon:nth-child(2){animation-delay:.08s}
+.login-symbol polygon:nth-child(1){animation-delay:.2s}
+.login-symbol polygon:nth-child(3){animation-delay:.3s}
+@keyframes prism-rise{from{opacity:0;transform:translateY(18%) scaleY(.82)}to{opacity:1;transform:none}}
+.login-headline{font-size:clamp(1.9rem,3.1vw,2.9rem);font-weight:300;letter-spacing:-.03em;line-height:1.08;max-width:14ch}
+.login-headline b{font-weight:700;background:linear-gradient(100deg,#ff5fa8,#b98cff 55%,#9a94ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-tag{margin-top:var(--s3);font-size:var(--fs-base);color:var(--text-2);max-width:44ch}
+.login-panel{display:flex;flex-direction:column;justify-content:center;padding:44px clamp(24px,5vw,72px);background:var(--surface-1)}
+.login-card{width:100%;max-width:380px;margin:auto}
+.login-card h1{font-size:var(--fs-xl);letter-spacing:-.02em}
+.login-card .lede{color:var(--text-3);font-size:var(--fs-base);margin:6px 0 var(--s8)}
+.login-card .form-input{min-height:48px;font-size:var(--fs-md)}
+.login-card .form-group{margin-bottom:var(--s5)}
+.login-foot{margin-top:var(--s8);font-size:var(--fs-xs);color:var(--text-3);text-align:center}
+.login-foot b{color:var(--text-2);font-weight:600}
+
+/* ---------- Modificadores de tom (ficam por último: definem --c dos componentes acima) ---------- */
+.tone-green{--c:var(--green)}.tone-amber{--c:var(--amber)}.tone-blue{--c:var(--blue)}.tone-red{--c:var(--red)}.tone-hub{--c:var(--hub)}.tone-pink{--c:var(--magenta-hi)}
+.score-hot{--c:var(--red)}.score-warm{--c:var(--amber)}.score-cold{--c:var(--blue)}
+.prio-baixa{--c:var(--text-3)}.prio-media{--c:var(--blue)}.prio-alta{--c:var(--amber)}.prio-urgente{--c:var(--red)}
+
+/* Coluna de ações fixa à direita nas tabelas largas (desktop) */
+@media(min-width:901px){
+  .table-cards th,.table-cards td{padding-left:var(--s3);padding-right:var(--s3)}
+  .table-cards th:first-child,.table-cards td:first-child{padding-left:var(--s4)}
+  .table-cards th:last-child,.table-cards td.cell-actions{position:sticky;right:0;background:var(--surface-1);box-shadow:-12px 0 16px -12px rgba(0,0,0,.8)}
+  .table-cards tbody tr:hover td.cell-actions{background:var(--surface-2)}
+  .table-cards .only-card{display:none}
+}
+
+/* ============================================================
+   Responsivo
+   ============================================================ */
+@media(max-width:1180px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-grid > .stat-feature,.stats-grid > :last-child{grid-column:1/-1}
+  .detail-panel{width:460px}
+}
+@media(max-width:900px){
+  :root{--sidebar-w:0px;--bottomnav-h:60px}
+  .sidebar{transform:translateX(-102%);width:min(86vw,300px);box-shadow:24px 0 64px -16px rgba(0,0,0,.9)}
+  .sidebar.open{transform:none}
+  .nav-item{min-height:46px}
+  .main{margin-left:0}
+  .topbar{padding-left:calc(var(--safe-l) + var(--s3));padding-right:calc(var(--safe-r) + var(--s4));gap:var(--s3)}
+  .topbar .topbar-menu{display:inline-flex}
+  .topbar-brand{display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:var(--fs-md);letter-spacing:.02em}
+  .topbar-brand .brand-symbol{height:22px}
+  .topbar-crumb,.topbar-right time{display:none}
+  .main-content{padding:var(--s5) calc(var(--safe-r) + var(--s4)) calc(var(--bottomnav-h) + var(--safe-b) + var(--s6)) calc(var(--safe-l) + var(--s4))}
+  .main-content.page-pipeline{height:calc(100vh - var(--topbar-h) - var(--safe-t));height:calc(100dvh - var(--topbar-h) - var(--safe-t));padding-bottom:calc(var(--bottomnav-h) + var(--safe-b) + var(--s3))}
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--bottomnav-h) + var(--safe-b));padding:0 var(--s2) var(--safe-b);background:rgba(8,4,20,.9);-webkit-backdrop-filter:saturate(140%) blur(16px);backdrop-filter:saturate(140%) blur(16px);border-top:1px solid var(--line)}
+  .bottom-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;color:var(--text-3);font-size:.625rem;font-weight:600;letter-spacing:.02em;transition:color var(--t-fast)}
+  .bottom-nav button svg{width:20px;height:20px}
+  .bottom-nav button.active{color:var(--text)}
+  .bottom-nav button.active svg{color:var(--magenta-hi)}
+  .bottom-nav button.active::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--grad-line)}
+  .bottom-nav .nav-count{position:absolute;top:6px;left:calc(50% + 6px);margin:0;min-width:16px;padding:0 4px;font-size:.5625rem;line-height:15px;background:var(--amber);color:var(--ink)}
+  .page-header{align-items:stretch;flex-direction:column;gap:var(--s3);margin-bottom:var(--s5)}
+  .page-title{font-size:1.375rem}
+  .page-actions .btn{flex:1}
+  .page-actions .search-bar{flex:1 1 100%}
+  .grid-2{grid-template-columns:1fr}
+  .stats-grid{gap:var(--s3)}
+  .stat-card{padding:var(--s4)}
+  .stat-value{font-size:1.625rem}
+  .kanban-col{min-width:82vw;max-width:82vw;scroll-snap-align:center}
+  .kanban-board{scroll-snap-type:x proximity;gap:var(--s2)}
+  .filters-row .search-bar{flex:1 1 100% !important;max-width:100% !important}
+  .filters-row select{flex:1}
+  .filters-row.chips{flex-wrap:nowrap;overflow-x:auto;margin-left:calc(var(--s4) * -1);margin-right:calc(var(--s4) * -1);padding:0 var(--s4) 4px;scrollbar-width:none}
+  .filters-row.chips::-webkit-scrollbar{display:none}
+  .filter-chip{flex-shrink:0;min-height:38px}
+  .form-input{font-size:1rem;min-height:44px}
+  .btn{min-height:42px}
+  .btn-sm{min-height:36px}
+  .icon-btn.sm{width:40px;height:40px}
+  .detail-panel{width:100vw;border-left:0}
+  .detail-header{padding:var(--s4)}
+  .detail-quick{padding:var(--s3) var(--s4)}
+  .detail-quick .btn{flex:1}
+  .detail-body{padding:var(--s5) var(--s4) var(--s8)}
+  .modal-overlay{padding:0;align-items:flex-end}
+  .modal-content{max-width:none;max-height:92vh;max-height:92dvh;border-radius:var(--r-xl) var(--r-xl) 0 0;border-bottom:0;animation-name:sheetUp}
+  .modal-header{padding:var(--s4) var(--s5)}
+  .modal-body{padding:var(--s5)}
+  .modal-footer{padding:var(--s3) var(--s5) calc(var(--safe-b) + var(--s3));flex-direction:column-reverse}
+  .modal-footer .btn{width:100%}
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+  .toast-container{left:var(--s3);right:var(--s3);bottom:calc(var(--bottomnav-h) + var(--safe-b) + var(--s3));align-items:center}
+  .list-item{align-items:flex-start;padding-right:var(--s3)}
+  .list-item.is-parcial{flex-direction:column;align-items:stretch;gap:var(--s3)}
+  .list-item.is-parcial .list-actions .btn{flex:1}
+  .login-page{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .login-brand{padding:calc(var(--safe-t) + 22px) 24px 26px;border-right:0;border-bottom:1px solid var(--line)}
+  .login-stage{flex:none;min-height:0;height:min(31vh,264px);margin:10px 0 14px}
+  .dial{width:auto;height:100%;max-width:100%}
+  .login-symbol{height:58%}
+  .login-headline{font-size:1.6rem;max-width:none}
+  .login-tag{display:none}
+  .login-panel{padding:28px 24px calc(var(--safe-b) + 28px);justify-content:flex-start}
+  .login-card{margin:0 auto}
+  .login-card .lede{margin-bottom:var(--s6)}
+  .login-foot{margin-top:var(--s6)}
+  /* Tabelas viram cartões empilhados */
+  .table-wrap.as-cards{overflow:visible;border:0;background:none;border-radius:0}
+  .table-cards,.table-cards tbody{display:block}
+  .table-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .table-cards tr{display:grid;grid-template-columns:1fr 1fr;gap:10px var(--s4);padding:var(--s4);margin-bottom:var(--s2);background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r-md)}
+  .table-cards tbody tr:hover td{background:none}
+  .table-cards td{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0;border:0;white-space:normal;min-width:0;word-break:break-word}
+  .table-cards td::before{content:attr(data-label);font-size:.625rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+  .table-cards td.cell-main{grid-column:1/-1;font-size:var(--fs-base)}
+  .table-cards td.cell-main::before,.table-cards td.cell-actions::before,.table-cards td.cell-empty::before{display:none}
+  .table-cards td.cell-actions{grid-column:1/-1;border-top:1px solid var(--line);padding-top:var(--s2);margin-top:2px}
+  .table-cards td.cell-actions .row-actions{width:100%;justify-content:flex-end}
+  .table-cards td.cell-empty{grid-column:1/-1;align-items:center}
+  .table-cards .cell-sub{display:none}
+}
+@media(max-width:480px){
+  .form-row{grid-template-columns:1fr;gap:0}
+  .bar-row{grid-template-columns:minmax(0,112px) minmax(0,1fr) auto}
+  .stat-label{letter-spacing:.08em}
+  .stat-value{font-size:1.5rem}
+  .live{display:none}
+  .inline-form.wrap{flex-wrap:wrap}
+  .inline-form.wrap select{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .dial-ticks,.dial-hand,.live i{animation:none !important}
+  .prism-loader i{animation:none !important;opacity:.85}
+}
 </style>
 </head>
 <body>
@@ -198,7 +629,8 @@ const CLIENT_NAME = 'Rise Hub';
 const CLIENT_SHORT = 'CRM';
 const LOGO_URL = '/icon-192.png';
 const FORMS_URL = 'https://forms-rise-hub.vercel.app';
-document.title = CLIENT_NAME + ' — CRM';
+const PRODUCT_NAME = 'Chronos';
+document.title = PRODUCT_NAME + ' — CRM by ' + CLIENT_NAME;
 const STATUS_CONFIG = {
   novo: { label: 'Novo', color: 'var(--blue)', bg: 'badge-novo' },
   contatado: { label: 'Contatado', color: 'var(--amber)', bg: 'badge-contatado' },
@@ -215,7 +647,7 @@ const STATUS_EXTRA = {
 };
 // Lookup tolerante: funil, extras, ou null (status desconhecido tratado de forma neutra).
 function statusInfo(s){ return STATUS_CONFIG[s] || STATUS_EXTRA[s] || null; }
-const ATIVIDADE_TIPOS = { nota:{label:'Nota',icon:'📝'}, ligacao:{label:'Ligação',icon:'📞'}, whatsapp:{label:'WhatsApp',icon:'💬'}, email:{label:'E-mail',icon:'📧'}, reuniao:{label:'Reunião',icon:'🤝'}, mudanca_status:{label:'Status',icon:'🔄'}, tarefa:{label:'Tarefa',icon:'✅'} };
+const ATIVIDADE_TIPOS = { nota:{label:'Nota'}, ligacao:{label:'Ligação'}, whatsapp:{label:'WhatsApp'}, email:{label:'E-mail'}, reuniao:{label:'Reunião'}, mudanca_status:{label:'Status'}, tarefa:{label:'Tarefa'} };
 class SupabaseClient {
   constructor(url, key) { this.url = url; this.key = key; this.token = null; this.refreshToken = null; this.user = null; this.listeners = new Set(); this._loadSession(); }
   _headers() { const h = { 'Content-Type':'application/json', 'apikey':this.key }; h['Authorization'] = this.token ? `Bearer ${this.token}` : `Bearer ${this.key}`; return h; }
@@ -253,27 +685,95 @@ const Icons = {
   userPlus:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>,
   clock:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
 };
+// Ícones adicionais do rebranding (substituem os emojis usados como ícone).
+const ico = (children) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+Object.assign(Icons, {
+  mail: ico(<><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></>),
+  check: ico(<polyline points="20 6 9 17 4 12"/>),
+  alert: ico(<><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></>),
+  info: ico(<><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></>),
+  bell: ico(<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></>),
+  coin: ico(<><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></>),
+  target: ico(<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>),
+  inbox: ico(<><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></>),
+});
+const TAREFA_ICONS = { tarefa:Icons.tasks, ligacao:Icons.phone, reuniao:Icons.leads, follow_up:Icons.refresh, lembrete:Icons.bell };
+// Rótulos de origem (entry_point). Valor desconhecido aparece como veio do banco.
+const ENTRY_POINT_LABELS = { landing_page:'LP de IA', lp_trafego:'LP Tráfego', site_institucional:'Site institucional', paginas_premium_briefing:'Páginas Premium', meta_lead_form:'Formulário Meta', direto:'Acesso direto', instagram:'Instagram', bio_instagram:'Bio do Instagram', facebook_ad:'Anúncio Facebook', campanha_meta:'Campanha Meta', google:'Google', agendamento:'Agendamento', diagnostico:'Diagnóstico', diagnostico_full:'Diagnóstico completo' };
+function cleanObservacao(t){ return (t||'').replace(/\s*\[ref [^\]]*\]\s*$/,'').trim(); }
+function entryPointLabel(v){ return ENTRY_POINT_LABELS[v] || v; }
+const PAGE_TITLES = { dashboard:'Dashboard', pipeline:'Pipeline', leads:'Leads', parciais:'Parciais', campanhas:'Campanhas', tarefas:'Tarefas', configuracoes:'Configurações' };
 const AppContext = createContext();
 function formatDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function formatDateTime(d){if(!d)return'—';const date=new Date(d);return date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function timeAgo(d){if(!d)return'';const diff=Date.now()-new Date(d).getTime();const mins=Math.floor(diff/60000);if(mins<1)return'agora';if(mins<60)return`${mins}min`;const hours=Math.floor(mins/60);if(hours<24)return`${hours}h`;const days=Math.floor(hours/24);if(days<30)return`${days}d`;return formatDate(d)}
 function isRecent24h(d){return !!d && (Date.now()-new Date(d).getTime() < 86400000)}
 function firstName(nome){return (nome||'').trim().split(/\s+/)[0]||''}
-// ===== Componentes e utilitários compartilhados (refactor: dedup, sem alterar lógica de dados) =====
-const CLASS_STYLE = { HOT:{background:'rgba(255,107,107,.15)',color:'var(--red)'}, WARM:{background:'rgba(253,203,110,.15)',color:'var(--amber)'}, COLD:{background:'rgba(116,185,255,.15)',color:'var(--blue)'} };
-function classStyle(c){ return CLASS_STYLE[c] || CLASS_STYLE.COLD; }
+// ===== Componentes e utilitários compartilhados =====
+function scoreTone(c){ return c==='HOT'?'hot':c==='WARM'?'warm':'cold'; }
 function matchLeadSearch(l,q){ if(!q||!q.trim()) return true; q=q.toLowerCase(); return (l.nome||'').toLowerCase().includes(q)||(l.nome_clinica||'').toLowerCase().includes(q)||(l.whatsapp||'').includes(q)||(l.email||'').toLowerCase().includes(q); }
 const SEGMENTOS = ['Dermatologia','Estética','Odontologia','Transplante Capilar','Cirurgia Plástica','Clínica Geral','Outro'];
-function StatusBadge({status}){ const c=statusInfo(status); return <span className={`badge ${c?.bg||''}`}>{c?.label||status||'—'}</span>; }
-function LeadScoreBadge({classification,score}){ if(!classification) return <span>—</span>; return <span className="badge" style={classStyle(classification)}>{classification} ({score||0})</span>; }
+function initials(nome){ const p=(nome||'').trim().split(/\s+/).filter(w=>w&&!/^(dr|dra|sr|sra)\.?$/i.test(w)); if(!p.length) return '?'; return (p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase(); }
+function brl(v){ return v.toLocaleString('pt-BR',{minimumFractionDigits:2}); }
+// Símbolo RSH do rebranding (três prismas chanfrados: magenta na base, violeta no topo).
+function BrandSymbol({id,className}){
+  return(
+    <svg viewBox="0 0 1200 1440" className={`brand-symbol ${className||''}`} aria-hidden="true" focusable="false">
+      <defs><linearGradient id={id} x1="0.15" y1="1" x2="0.85" y2="0"><stop offset="0" stopColor="#C20060"/><stop offset="0.5" stopColor="#89008B"/><stop offset="1" stopColor="#4F00B6"/></linearGradient></defs>
+      <g fill={`url(#${id})`}>
+        <polygon points="0,543 207,355 207,1085 0,897"/>
+        <polygon points="600,0 779,162 779,1278 600,1440 421,1278 421,162"/>
+        <polygon points="992,355 1200,543 1200,897 992,1085"/>
+      </g>
+    </svg>
+  );
+}
+function PrismLoader({label}){ return(<><div className="prism-loader" aria-hidden="true"><i/><i/><i/></div><span role="status">{label||'Carregando…'}</span></>); }
+function PageLoader({label}){ return <div className="empty-state"><PrismLoader label={label}/></div>; }
+function EmptyState({icon,title,children,compact}){ return(<div className={`empty-state ${compact?'compact':''}`}><div className="empty-icon">{icon||Icons.inbox}</div><div className="empty-title">{title}</div>{children&&<p>{children}</p>}</div>); }
+function Avatar({name,size}){ return <span className={`avatar ${size||''}`} aria-hidden="true">{initials(name)}</span>; }
+function StatusBadge({status}){ const c=statusInfo(status); return <span className={`badge badge-dot ${c?.bg||''}`}>{c?.label||status||'—'}</span>; }
+function LeadScoreBadge({classification,score}){ if(!classification) return <span>—</span>; return <span className={`badge score-${scoreTone(classification)}`}>{classification} ({score||0})</span>; }
+function Field({label,children,tone,long}){ return(<div className="detail-field"><span className="detail-field-label">{label}</span><span className={`detail-field-value${tone?' tone-'+tone:''}${long?' is-long':''}`}>{children}</span></div>); }
+function StatCard({label,value,sub,subUp,icon,tone,feature}){
+  return(
+    <div className={`card stat-card ${feature?'stat-feature':''}`}>
+      <div className="stat-head"><span className="stat-label">{label}</span><span className={`stat-icon tone-${tone||'hub'}`}>{icon}</span></div>
+      <div className={`stat-value ${tone==='green'||tone==='amber'?'tone-'+tone:''}`}>{value}</div>
+      {sub&&<div className={`stat-change ${subUp?'up':''}`}>{sub}</div>}
+    </div>
+  );
+}
 function Modal({title,onClose,footer,children}){
   useEffect(()=>{ const onKey=(e)=>{ if(e.key==='Escape') onClose(); }; document.addEventListener('keydown',onKey); return ()=>document.removeEventListener('keydown',onKey); },[onClose]);
-  return(<div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><div className="modal-content" role="dialog" aria-modal="true"><div className="modal-header"><div className="modal-title">{title}</div><button onClick={onClose} aria-label="Fechar" style={{background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:'8px',width:'32px',height:'32px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'var(--text)'}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{width:'14px',height:'14px'}}><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div className="modal-body">{children}</div>{footer&&<div className="modal-footer">{footer}</div>}</div></div>);
+  return(
+    <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal-content" role="dialog" aria-modal="true" aria-label={typeof title==='string'?title:undefined}>
+        <div className="modal-header"><div className="modal-title">{title}</div><button className="icon-btn sm" onClick={onClose} aria-label="Fechar">{Icons.close}</button></div>
+        <div className="modal-body">{children}</div>
+        {footer&&<div className="modal-footer">{footer}</div>}
+      </div>
+    </div>
+  );
 }
 function LeadFormModal({title,value,onChange,onClose,onSubmit,submitLabel}){
   const set=(k,v)=>onChange({...value,[k]:v});
   const footer=(<><button className="btn btn-secondary" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={onSubmit}>{submitLabel||'Cadastrar Lead'}</button></>);
-  return(<Modal title={title} onClose={onClose} footer={footer}><div className="form-group"><label className="form-label">Nome *</label><input className="form-input" value={value.nome} onChange={e=>set('nome',e.target.value)} placeholder="Nome completo"/></div><div className="form-group"><label className="form-label">Clínica</label><input className="form-input" value={value.nome_clinica} onChange={e=>set('nome_clinica',e.target.value)} placeholder="Nome da clínica"/></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><div className="form-group"><label className="form-label">WhatsApp</label><input className="form-input" value={value.whatsapp} onChange={e=>set('whatsapp',e.target.value)} placeholder="(00) 00000-0000"/></div><div className="form-group"><label className="form-label">E-mail</label><input className="form-input" value={value.email} onChange={e=>set('email',e.target.value)} placeholder="email@exemplo.com"/></div></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><div className="form-group"><label className="form-label">Cidade</label><input className="form-input" value={value.cidade} onChange={e=>set('cidade',e.target.value)} placeholder="Cidade"/></div><div className="form-group"><label className="form-label">Cargo</label><input className="form-input" value={value.cargo} onChange={e=>set('cargo',e.target.value)} placeholder="Cargo"/></div></div><div className="form-group"><label className="form-label">Segmento</label><select className="form-input" value={value.segmento} onChange={e=>set('segmento',e.target.value)}><option value="">Selecione</option>{SEGMENTOS.map(s=><option key={s} value={s}>{s}</option>)}</select></div></Modal>);
+  return(
+    <Modal title={title} onClose={onClose} footer={footer}>
+      <div className="form-group"><label className="form-label" htmlFor="lf-nome">Nome *</label><input id="lf-nome" className="form-input" value={value.nome} onChange={e=>set('nome',e.target.value)} placeholder="Nome completo"/></div>
+      <div className="form-group"><label className="form-label" htmlFor="lf-clinica">Clínica</label><input id="lf-clinica" className="form-input" value={value.nome_clinica} onChange={e=>set('nome_clinica',e.target.value)} placeholder="Nome da clínica"/></div>
+      <div className="form-row">
+        <div className="form-group"><label className="form-label" htmlFor="lf-wa">WhatsApp</label><input id="lf-wa" className="form-input" inputMode="tel" value={value.whatsapp} onChange={e=>set('whatsapp',e.target.value)} placeholder="(00) 00000-0000"/></div>
+        <div className="form-group"><label className="form-label" htmlFor="lf-email">E-mail</label><input id="lf-email" className="form-input" inputMode="email" value={value.email} onChange={e=>set('email',e.target.value)} placeholder="email@exemplo.com"/></div>
+      </div>
+      <div className="form-row">
+        <div className="form-group"><label className="form-label" htmlFor="lf-cidade">Cidade</label><input id="lf-cidade" className="form-input" value={value.cidade} onChange={e=>set('cidade',e.target.value)} placeholder="Cidade"/></div>
+        <div className="form-group"><label className="form-label" htmlFor="lf-cargo">Cargo</label><input id="lf-cargo" className="form-input" value={value.cargo} onChange={e=>set('cargo',e.target.value)} placeholder="Cargo"/></div>
+      </div>
+      <div className="form-group" style={{marginBottom:0}}><label className="form-label" htmlFor="lf-seg">Segmento</label><select id="lf-seg" className="form-input" value={value.segmento} onChange={e=>set('segmento',e.target.value)}><option value="">Selecione</option>{SEGMENTOS.map(s=><option key={s} value={s}>{s}</option>)}</select></div>
+    </Modal>
+  );
 }
 function useDashboardMetrics(leads){
   const leadsHoje=useMemo(()=>{const today=new Date().toDateString();return leads.filter(l=>new Date(l.created_at).toDateString()===today).length;},[leads]);
@@ -287,24 +787,133 @@ function useDashboardMetrics(leads){
   const maxCampanha=useMemo(()=>Math.max(...topCampanhas.map(c=>c.total),1),[topCampanhas]);
   return {leadsHoje,leadsSemana,statusCounts,valorTotal,valorConvertido,taxaConversao,recentLeads,topCampanhas,maxCampanha};
 }
-function ToastContainer({toasts}){return(<div className="toast-container" role="status" aria-live="polite" aria-atomic="false">{toasts.map((t,i)=><div key={i} className={`toast toast-${t.type}`}>{t.message}</div>)}</div>)}
+const TOAST_ICONS = { success:Icons.check, error:Icons.alert, info:Icons.info };
+function ToastContainer({toasts}){return(<div className="toast-container" role="status" aria-live="polite" aria-atomic="false">{toasts.map((t,i)=><div key={i} className={`toast toast-${t.type}`}><span className="toast-icon">{TOAST_ICONS[t.type]||Icons.info}</span>{t.message}</div>)}</div>)}
 function LoginPage({onLogin}){
   const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [error,setError]=useState('');const [loading,setLoading]=useState(false);
   const handleSubmit=async(e)=>{e.preventDefault();setError('');setLoading(true);try{await supabase.signIn(email,password);onLogin();}catch(err){setError(err.message==='Invalid login credentials'?'E-mail ou senha incorretos':err.message);}setLoading(false);};
-  return(<div className="login-page"><div className="login-card"><div className="login-logo"><img src={LOGO_URL} alt={CLIENT_NAME} style={{width:80,height:80,borderRadius:16,margin:'0 auto',display:'block'}}/><h1>{CLIENT_NAME} CRM</h1><p>Acesse sua conta para continuar</p></div><div className="card" style={{padding:'28px'}}>{error&&<div className="login-error">{error}</div>}<form onSubmit={handleSubmit}><div className="form-group"><label className="form-label">E-mail</label><input type="email" className="form-input" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required/></div><div className="form-group"><label className="form-label">Senha</label><input type="password" className="form-input" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" required/></div><button type="submit" className="btn btn-primary" style={{width:'100%',justifyContent:'center',padding:'12px',marginTop:'8px'}} disabled={loading}>{loading?<div className="spinner" style={{width:18,height:18,borderWidth:2}}/>:'Entrar'}</button></form></div></div></div>);
+  const [showPassword,setShowPassword]=useState(false);
+  return(
+    <div className="login-page">
+      <section className="login-brand" aria-label={`${PRODUCT_NAME}, o CRM da ${CLIENT_NAME}`}>
+        <div className="login-lockup"><BrandSymbol id="rsh-lockup"/><b>{PRODUCT_NAME}</b><span>by {CLIENT_NAME}</span></div>
+        <div className="login-stage" aria-hidden="true">
+          <svg className="dial" viewBox="0 0 400 400" fill="none">
+            <circle cx="200" cy="200" r="150" stroke="currentColor" strokeOpacity=".10"/>
+            <g className="dial-ticks">
+              <circle cx="200" cy="200" r="190" stroke="currentColor" strokeOpacity=".30" strokeWidth="5" pathLength="60" strokeDasharray="0.06 0.94"/>
+              <circle cx="200" cy="200" r="186" stroke="currentColor" strokeOpacity=".75" strokeWidth="13" pathLength="12" strokeDasharray="0.02 0.98"/>
+            </g>
+            <g className="dial-hand"><circle cx="200" cy="50" r="3.5" fill="#ff5fa8"/><circle cx="200" cy="50" r="9" fill="#ff5fa8" fillOpacity=".18"/></g>
+          </svg>
+          <BrandSymbol id="rsh-hero" className="login-symbol"/>
+        </div>
+        <div>
+          <h2 className="login-headline">Cada lead no <b>tempo certo.</b></h2>
+          <p className="login-tag">Pipeline, campanhas e follow-ups da operação comercial {CLIENT_NAME} em um só lugar.</p>
+        </div>
+      </section>
+      <main className="login-panel">
+        <div className="login-card">
+          <h1>Entrar</h1>
+          <p className="lede">Acesse o {PRODUCT_NAME} com a sua conta.</p>
+          {error&&<div className="alert alert-error" role="alert">{Icons.alert}<span>{error}</span></div>}
+          <form onSubmit={handleSubmit}>
+            <div className="form-group"><label className="form-label" htmlFor="login-email">E-mail</label><input id="login-email" type="email" className="form-input" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required/></div>
+            <div className="form-group"><label className="form-label" htmlFor="login-senha">Senha</label><div className="input-affix"><input id="login-senha" type={showPassword?'text':'password'} className="form-input" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" required/><button type="button" aria-pressed={showPassword} onClick={()=>setShowPassword(!showPassword)}>{showPassword?'Ocultar':'Mostrar'}</button></div></div>
+            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading} aria-busy={loading}>{loading?<><div className="spinner"/><span className="sr-only">Entrando…</span></>:'Entrar'}</button>
+          </form>
+          <p className="login-foot"><b>{PRODUCT_NAME}</b> · CRM da {CLIENT_NAME}</p>
+        </div>
+      </main>
+    </div>
+  );
 }
 
 function Sidebar({page,setPage,user,profile,sidebarOpen,setSidebarOpen,parcialCount=0}){
   const navItems=[{id:'dashboard',label:'Dashboard',icon:Icons.dashboard},{id:'pipeline',label:'Pipeline',icon:Icons.pipeline},{id:'leads',label:'Leads',icon:Icons.leads},{id:'parciais',label:'Parciais',icon:Icons.clock,count:parcialCount},{id:'campanhas',label:'Campanhas',icon:Icons.campaigns},{id:'tarefas',label:'Tarefas',icon:Icons.tasks}];
-  return(<aside className={`sidebar ${sidebarOpen?'open':''}`}><div className="sidebar-logo"><img src={LOGO_URL} alt={CLIENT_NAME} style={{width:36,height:36,borderRadius:8,flexShrink:0}}/><div><h1>{CLIENT_NAME}</h1><span>{CLIENT_SHORT}</span></div></div><nav className="sidebar-nav"><div className="nav-section">Principal</div>{navItems.map(item=>(<button key={item.id} className={`nav-item ${page===item.id?'active':''}`} onClick={()=>{setPage(item.id);setSidebarOpen(false);}}>{item.icon}{item.label}{item.count>0?<span style={{marginLeft:'auto',background:'var(--amber-glow)',color:'var(--amber)',borderRadius:10,padding:'1px 8px',fontSize:'.7rem',fontWeight:700}}>{item.count}</span>:null}</button>))}<div className="nav-section">Sistema</div><button className={`nav-item ${page==='configuracoes'?'active':''}`} onClick={()=>{setPage('configuracoes');setSidebarOpen(false);}}>{Icons.settings}Configurações</button></nav><div className="sidebar-footer"><div className="user-badge"><div className="user-avatar">{(profile?.nome||user?.email||'U')[0].toUpperCase()}</div><div className="user-info"><div className="user-name">{profile?.nome||user?.email?.split('@')[0]}</div><div className="user-role">{profile?.role==='admin'?'Administrador':'Vendedor'}</div></div></div><button className="nav-item" style={{marginTop:8}} onClick={()=>supabase.signOut()}>{Icons.logout}Sair</button></div></aside>);
+  const displayName=profile?.nome||user?.email?.split('@')[0];
+  return(
+    <aside className={`sidebar ${sidebarOpen?'open':''}`} aria-label="Navegação principal">
+      <div className="brand"><BrandSymbol id="rsh-side"/><div><div className="brand-name">{PRODUCT_NAME}</div><div className="brand-by">by {CLIENT_NAME}</div></div></div>
+      <nav className="sidebar-nav">
+        <div className="nav-section">Principal</div>
+        {navItems.map(item=>(<button key={item.id} className={`nav-item ${page===item.id?'active':''}`} aria-current={page===item.id?'page':undefined} onClick={()=>{setPage(item.id);setSidebarOpen(false);}}>{item.icon}{item.label}{item.count>0?<span className="nav-count">{item.count}</span>:null}</button>))}
+        <div className="nav-section">Sistema</div>
+        <button className={`nav-item ${page==='configuracoes'?'active':''}`} aria-current={page==='configuracoes'?'page':undefined} onClick={()=>{setPage('configuracoes');setSidebarOpen(false);}}>{Icons.settings}Configurações</button>
+      </nav>
+      <div className="sidebar-footer">
+        <div className="user-badge"><Avatar name={profile?.nome||user?.email||'U'}/><div className="user-info"><div className="user-name">{displayName}</div><div className="user-role">{profile?.role==='admin'?'Administrador':'Vendedor'}</div></div></div>
+        <button className="icon-btn ghost" aria-label="Sair" title="Sair" onClick={()=>supabase.signOut()}>{Icons.logout}</button>
+      </div>
+    </aside>
+  );
+}
+function Topbar({page,onMenu}){
+  const [now,setNow]=useState(()=>new Date());
+  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),30000);return()=>clearInterval(t);},[]);
+  const dia=now.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'');
+  const hora=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return(
+    <header className="topbar">
+      <button className="icon-btn ghost topbar-menu" aria-label="Abrir menu" onClick={onMenu}>{Icons.menu}</button>
+      <div className="topbar-brand"><BrandSymbol id="rsh-top"/>{PRODUCT_NAME}</div>
+      <div className="topbar-crumb"><span>{PRODUCT_NAME}</span><span aria-hidden="true">/</span><strong>{PAGE_TITLES[page]||PAGE_TITLES.dashboard}</strong></div>
+      <div className="topbar-right"><span className="live" title="Os leads são atualizados automaticamente a cada 30 segundos"><i/>Ao vivo</span><time dateTime={now.toISOString()}>{dia} · {hora}</time></div>
+    </header>
+  );
+}
+function BottomNav({page,setPage,parcialCount=0}){
+  const items=[{id:'dashboard',label:'Início',icon:Icons.dashboard},{id:'pipeline',label:'Pipeline',icon:Icons.pipeline},{id:'leads',label:'Leads',icon:Icons.leads},{id:'parciais',label:'Parciais',icon:Icons.clock,count:parcialCount},{id:'tarefas',label:'Tarefas',icon:Icons.tasks}];
+  return(<nav className="bottom-nav" aria-label="Atalhos">{items.map(item=>(<button key={item.id} className={page===item.id?'active':''} aria-current={page===item.id?'page':undefined} onClick={()=>setPage(item.id)}>{item.icon}{item.count>0?<span className="nav-count">{item.count}</span>:null}<span>{item.label}</span></button>))}</nav>);
 }
 
 function DashboardPage(){
   const {funnelLeads:leads,parcialLeads,loading}=useContext(AppContext);
   const {leadsHoje,leadsSemana,statusCounts,valorTotal,valorConvertido,taxaConversao,recentLeads,topCampanhas,maxCampanha}=useDashboardMetrics(leads);
   const parciaisRecentes=useMemo(()=>parcialLeads.filter(l=>isRecent24h(l.created_at)).length,[parcialLeads]);
-  if(loading) return <div className="empty-state"><div className="spinner"/></div>;
-  return(<div><div className="page-header"><div><div className="page-title">Dashboard</div><div className="page-subtitle">Visão geral da operação {CLIENT_NAME}</div></div></div><div className="stats-grid"><div className="card stat-card"><div className="stat-icon" style={{background:'var(--accent-glow)'}}>{Icons.leads}</div><div className="stat-label">Total de leads</div><div className="stat-value">{leads.length}</div></div><div className="card stat-card"><div className="stat-icon" style={{background:'var(--blue-glow)'}}>{Icons.plus}</div><div className="stat-label">Leads hoje</div><div className="stat-value">{leadsHoje}</div><div className="stat-change up">+{leadsSemana} esta semana</div></div><div className="card stat-card"><div className="stat-icon" style={{background:'var(--green-glow)'}}>{Icons.campaigns}</div><div className="stat-label">Taxa de conversão</div><div className="stat-value" style={{color:'var(--green)'}}>{taxaConversao}%</div><div className="stat-change">{statusCounts.convertido} convertidos</div></div><div className="card stat-card"><div className="stat-icon" style={{background:'var(--amber-glow)'}}>{Icons.pipeline}</div><div className="stat-label">Em andamento</div><div className="stat-value" style={{color:'var(--amber)'}}>{statusCounts.novo+statusCounts.contatado+statusCounts.agendado}</div></div><div className="card stat-card"><div className="stat-icon" style={{background:'var(--green-glow)'}}>{Icons.campaigns}</div><div className="stat-label">Valor convertido</div><div className="stat-value" style={{color:'var(--green)',fontSize:'1.4rem'}}>R$ {valorConvertido.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div><div className="stat-change">Pipeline: R$ {valorTotal.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div></div><div className="card stat-card"><div className="stat-icon" style={{background:'var(--amber-glow)'}}>{Icons.clock}</div><div className="stat-label">Abandonos (parciais)</div><div className="stat-value" style={{color:'var(--amber)'}}>{parcialLeads.length}</div><div className="stat-change">{parciaisRecentes} nas últimas 24h</div></div></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}><div className="card"><h3 style={{fontSize:'.95rem',fontWeight:700,marginBottom:16}}>Pipeline por fase</h3>{Object.entries(STATUS_CONFIG).map(([key,cfg])=>(<div className="chart-bar-group" key={key}><div className="chart-bar-label"><span>{cfg.label}</span><span style={{fontWeight:700}}>{statusCounts[key]}</span></div><div className="chart-bar-track"><div className="chart-bar-fill" data-value={statusCounts[key]} style={{width:`${Math.max((statusCounts[key]/Math.max(leads.length,1))*100,statusCounts[key]?8:0)}%`,background:cfg.color}}/></div></div>))}</div><div className="card"><h3 style={{fontSize:'.95rem',fontWeight:700,marginBottom:16}}>Top campanhas</h3>{topCampanhas.length===0?(<div className="empty-state" style={{padding:20}}><p>Nenhuma campanha registrada</p></div>):topCampanhas.map((c,i)=>(<div className="chart-bar-group" key={i}><div className="chart-bar-label"><span>{c.nome}</span><span style={{fontWeight:700}}>{c.total} leads / {c.convertidos} conv.</span></div><div className="chart-bar-track"><div className="chart-bar-fill" data-value={c.total} style={{width:`${(c.total/maxCampanha)*100}%`,background:`linear-gradient(90deg, var(--accent), var(--pink))`}}/></div></div>))}</div></div><div className="card" style={{marginTop:16}}><h3 style={{fontSize:'.95rem',fontWeight:700,marginBottom:16}}>Leads recentes</h3><div className="table-wrap"><table><thead><tr><th>Nome</th><th>Clínica</th><th>Status</th><th>Fonte</th><th>Data</th></tr></thead><tbody>{recentLeads.map(l=>(<tr key={l.id}><td style={{fontWeight:600}}>{l.nome||'—'}</td><td>{l.nome_clinica||'—'}</td><td><StatusBadge status={l.status}/></td><td style={{color:'var(--text-dim)'}}>{l.utm_source||l.utm_campaign||'Direto'}</td><td style={{color:'var(--text-muted)'}}>{timeAgo(l.created_at)}</td></tr>))}</tbody></table></div></div></div>);
+  if(loading) return <PageLoader label="Carregando indicadores…"/>;
+  return(
+    <div>
+      <div className="page-header"><div><h1 className="page-title">Dashboard</h1><div className="page-subtitle">Visão geral da operação {CLIENT_NAME}</div></div></div>
+      <div className="stats-grid">
+        <StatCard feature label="Valor convertido" icon={Icons.coin} value={<><small>R$</small>{brl(valorConvertido)}</>} sub={<>Pipeline: R$ {brl(valorTotal)}</>}/>
+        <StatCard label="Total de leads" icon={Icons.leads} tone="hub" value={leads.length}/>
+        <StatCard label="Leads hoje" icon={Icons.plus} tone="blue" value={leadsHoje} sub={<>+{leadsSemana} esta semana</>} subUp/>
+        <StatCard label="Taxa de conversão" icon={Icons.target} tone="green" value={<>{taxaConversao}%</>} sub={<>{statusCounts.convertido} convertidos</>}/>
+        <StatCard label="Em andamento" icon={Icons.pipeline} tone="amber" value={statusCounts.novo+statusCounts.contatado+statusCounts.agendado} sub="Novo, contatado e agendado"/>
+        <StatCard label="Abandonos (parciais)" icon={Icons.clock} tone="amber" value={parcialLeads.length} sub={<>{parciaisRecentes} nas últimas 24h</>}/>
+      </div>
+      <div className="grid-2">
+        <div className="card">
+          <h2 className="card-title">Pipeline por fase<small>{leads.length} leads</small></h2>
+          <div className={`funnel-strip ${leads.length===0?'is-empty':''}`} aria-hidden="true">{Object.entries(STATUS_CONFIG).map(([key,cfg])=>statusCounts[key]>0?<span key={key} title={`${cfg.label}: ${statusCounts[key]}`} style={{'--c':cfg.color,flexGrow:statusCounts[key]}}/>:null)}</div>
+          {Object.entries(STATUS_CONFIG).map(([key,cfg])=>(
+            <div className="bar-row" key={key} style={{'--c':cfg.color}}>
+              <span className="bar-label"><span className="truncate">{cfg.label}</span></span>
+              <div className="bar-track"><div className="bar-fill" style={{width:`${Math.max((statusCounts[key]/Math.max(leads.length,1))*100,statusCounts[key]?4:0)}%`}}/></div>
+              <span className="bar-value">{statusCounts[key]}</span>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <h2 className="card-title">Top campanhas<small>por volume de leads</small></h2>
+          {topCampanhas.length===0?(<EmptyState compact icon={Icons.campaigns} title="Nenhuma campanha registrada">Os UTMs dos anúncios aparecem aqui assim que os leads chegarem.</EmptyState>):topCampanhas.map((c,i)=>(
+            <div className="rank-row" key={i}>
+              <div className="rank-head"><span className="rank-n">{String(i+1).padStart(2,'0')}</span><span className="rank-name truncate">{c.nome}</span><span className="rank-meta"><b>{c.total}</b> leads / <b>{c.convertidos}</b> conv.</span></div>
+              <div className="bar-track"><div className="bar-fill" style={{width:`${(c.total/maxCampanha)*100}%`}}/></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="card card-flush" style={{marginTop:16}}>
+        <h2 className="card-title" style={{paddingBottom:16,marginBottom:0}}>Leads recentes<small>últimos 5</small></h2>
+        {recentLeads.length===0?(<EmptyState compact title="Nenhum lead por aqui ainda">Quando o formulário receber o primeiro contato, ele aparece nesta lista.</EmptyState>):(
+          <div className="table-wrap"><table><thead><tr><th>Nome</th><th>Clínica</th><th>Status</th><th>Fonte</th><th>Data</th></tr></thead><tbody>{recentLeads.map(l=>(<tr key={l.id}><td><div className="cell-person"><Avatar name={l.nome} size="sm"/><span className="cell-strong">{l.nome||'—'}</span></div></td><td>{l.nome_clinica||'—'}</td><td><StatusBadge status={l.status}/></td><td>{l.utm_source||l.utm_campaign||'Direto'}</td><td className="cell-muted">{timeAgo(l.created_at)}</td></tr>))}</tbody></table></div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function PipelinePage(){
@@ -338,7 +947,36 @@ function PipelinePage(){
   const handleDrop=async(e,newStatus)=>{e.preventDefault();if(!draggedId)return;const lead=leads.find(l=>l.id===draggedId);if(lead&&lead.status!==newStatus){await updateLead(draggedId,{status:newStatus});toast(`Lead movido para ${STATUS_CONFIG[newStatus].label}`,'success');}setDraggedId(null);};
   const handleAddLead=async()=>{if(!newLead.nome.trim()){toast('Nome é obrigatório','error');return;}await addLead({...newLead,status:addToStatus,utm_source:'manual'});setNewLead({nome:'',nome_clinica:'',whatsapp:'',email:'',cidade:'',segmento:'',cargo:''});setShowAddModal(false);toast('Lead cadastrado com sucesso','success');};
   const openAddModal=(status)=>{setAddToStatus(status);setShowAddModal(true);};
-  return(<div><div className="page-header"><div><div className="page-title">Pipeline</div><div className="page-subtitle">Arraste os cards entre as fases. Arraste o fundo para rolar lateral.</div></div><div style={{display:'flex',gap:8,alignItems:'center'}}><div className="search-bar" style={{minWidth:200}}>{Icons.search}<input className="form-input" placeholder="Buscar lead..." value={search} onChange={e=>setSearch(e.target.value)} style={{fontSize:'.8rem',padding:'8px 12px 8px 34px'}}/></div><button className="btn btn-primary" onClick={()=>openAddModal('novo')}>{Icons.userPlus} Novo Lead</button></div></div><div className="kanban-board" ref={boardRef}>{Object.entries(STATUS_CONFIG).map(([status,cfg])=>(<div key={status} className="kanban-col" onDragOver={handleDragOver} onDrop={e=>handleDrop(e,status)}><div className="kanban-col-header"><span className="kanban-col-title" style={{color:cfg.color}}>{cfg.label}</span><div style={{display:'flex',alignItems:'center',gap:6}}><span className="kanban-col-count">{columns[status]?.length||0}</span><button onClick={()=>openAddModal(status)} style={{width:22,height:22,borderRadius:6,border:'1px dashed var(--border2)',background:'transparent',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-muted)',fontSize:14,lineHeight:1}} title={`Adicionar lead em ${cfg.label}`}>+</button></div></div><div className="kanban-cards">{(columns[status]||[]).map(lead=>(<div key={lead.id} className={`kanban-card ${draggedId===lead.id?'dragging':''}`} draggable onDragStart={e=>handleDragStart(e,lead.id)} onClick={()=>setSelectedLead(lead)}><div className="kanban-card-name">{lead.nome||'Sem nome'}</div><div className="kanban-card-clinic">{lead.nome_clinica||'Sem clínica'}</div><div className="kanban-card-meta"><span>{timeAgo(lead.created_at)}</span>{lead.lead_classification&&<span className="kanban-card-tag" style={classStyle(lead.lead_classification)}>{lead.lead_classification}</span>}{lead.utm_source&&<span className="kanban-card-tag">{lead.utm_source}</span>}</div></div>))}{(!columns[status]||columns[status].length===0)&&(<div style={{padding:20,textAlign:'center',color:'var(--text-muted)',fontSize:'.8rem'}}>Nenhum lead</div>)}</div></div>))}</div>{showAddModal&&(<LeadFormModal title={<>Adicionar lead em <span style={{color:STATUS_CONFIG[addToStatus]?.color}}>{STATUS_CONFIG[addToStatus]?.label}</span></>} value={newLead} onChange={setNewLead} onClose={()=>setShowAddModal(false)} onSubmit={handleAddLead}/>)}</div>);
+  const [dragOverCol,setDragOverCol]=useState(null);
+  return(
+    <div className="page-fill">
+      <div className="page-header">
+        <div><h1 className="page-title">Pipeline</h1><div className="page-subtitle">Arraste os cards entre as fases. Arraste o fundo para rolar lateral.</div></div>
+        <div className="page-actions"><div className="search-bar" style={{minWidth:220}}>{Icons.search}<input className="form-input" aria-label="Buscar lead" placeholder="Buscar lead..." value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="btn btn-primary" onClick={()=>openAddModal('novo')}>{Icons.userPlus} Novo Lead</button></div>
+      </div>
+      <div className="kanban-board" ref={boardRef}>
+        {Object.entries(STATUS_CONFIG).map(([status,cfg])=>(
+          <div key={status} className={`kanban-col ${dragOverCol===status&&draggedId?'drag-over':''}`} style={{'--c':cfg.color}} onDragOver={e=>{handleDragOver(e);if(dragOverCol!==status)setDragOverCol(status);}} onDrop={e=>{setDragOverCol(null);handleDrop(e,status);}}>
+            <div className="kanban-col-header">
+              <span className="kanban-col-title">{cfg.label}</span>
+              <div className="kanban-col-tools"><span className="kanban-col-count">{columns[status]?.length||0}</span><button className="kanban-add" onClick={()=>openAddModal(status)} aria-label={`Adicionar lead em ${cfg.label}`} title={`Adicionar lead em ${cfg.label}`}>{Icons.plus}</button></div>
+            </div>
+            <div className="kanban-cards">
+              {(columns[status]||[]).map(lead=>(
+                <div key={lead.id} className={`kanban-card ${draggedId===lead.id?'dragging':''}`} draggable onDragStart={e=>handleDragStart(e,lead.id)} onDragEnd={()=>{setDraggedId(null);setDragOverCol(null);}} onClick={()=>setSelectedLead(lead)}>
+                  <div className="kanban-card-name">{lead.nome||'Sem nome'}</div>
+                  <div className="kanban-card-clinic">{lead.nome_clinica||'Sem clínica'}</div>
+                  <div className="kanban-card-meta"><span className="time">{Icons.clock}{timeAgo(lead.created_at)}</span>{lead.lead_classification&&<span className={`kanban-card-tag score-${scoreTone(lead.lead_classification)}`}>{lead.lead_classification}</span>}{lead.utm_source&&<span className="kanban-card-tag">{lead.utm_source}</span>}</div>
+                </div>
+              ))}
+              {(!columns[status]||columns[status].length===0)&&(<div className="kanban-empty">Nenhum lead</div>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      {showAddModal&&(<LeadFormModal title={<>Adicionar lead em <span style={{color:STATUS_CONFIG[addToStatus]?.color}}>{STATUS_CONFIG[addToStatus]?.label}</span></>} value={newLead} onChange={setNewLead} onClose={()=>setShowAddModal(false)} onSubmit={handleAddLead}/>)}
+    </div>
+  );
 }
 
 function LeadsPage(){
@@ -351,14 +989,76 @@ function LeadsPage(){
   const filtered=useMemo(()=>leads.filter(l=>{if(statusFilter&&l.status!==statusFilter)return false;if(sourceFilter&&l.utm_source!==sourceFilter)return false;return matchLeadSearch(l,search);}),[leads,search,statusFilter,sourceFilter]);
   const handleAddLead=async()=>{if(!newLead.nome.trim()){toast('Nome é obrigatório','error');return;}await addLead({...newLead,status:'novo',utm_source:'manual'});setNewLead({nome:'',nome_clinica:'',whatsapp:'',email:'',cidade:'',segmento:'',cargo:''});setShowAddModal(false);toast('Lead cadastrado com sucesso','success');};
   const handleDelete=async(id,nome)=>{if(deleting===id){await deleteLead(id);toast(`Lead "${nome}" excluído`,'success');setDeleting(null);}else{setDeleting(id);setTimeout(()=>setDeleting(null),3000);}};
-  return(<div><div className="page-header"><div><div className="page-title">Leads</div><div className="page-subtitle">{filtered.length} de {leads.length} leads</div></div><div style={{display:'flex',gap:8}}><button className="btn btn-primary" onClick={()=>setShowAddModal(true)}>{Icons.userPlus} Novo Lead</button><button className="btn btn-secondary" onClick={()=>refreshLeads()}>{Icons.refresh} Atualizar</button></div></div><div className="filters-row"><div className="search-bar" style={{flex:1,maxWidth:320}}>{Icons.search}<input className="form-input" placeholder="Buscar por nome, clínica, email..." value={search} onChange={e=>setSearch(e.target.value)}/></div><select className="form-input" style={{width:'auto',minWidth:140}} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">Todos os status</option>{Object.entries(STATUS_CONFIG).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select><select className="form-input" style={{width:'auto',minWidth:140}} value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}><option value="">Todas as fontes</option>{sources.map(s=><option key={s} value={s}>{s}</option>)}</select></div><div className="table-wrap"><table><thead><tr><th>Nome</th><th>Clínica</th><th>WhatsApp</th><th>Status</th><th>Score</th><th>Fonte</th><th>Campanha</th><th>Data</th><th>Ações</th></tr></thead><tbody>{filtered.map(l=>(<tr key={l.id}><td style={{fontWeight:600}}>{l.nome||'—'}</td><td>{l.nome_clinica||'—'}</td><td>{l.whatsapp?(<a href={`https://wa.me/55${l.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noopener" style={{color:'var(--green)',textDecoration:'none'}}>{l.whatsapp}</a>):'—'}</td><td><StatusBadge status={l.status}/></td><td><LeadScoreBadge classification={l.lead_classification} score={l.lead_score}/></td><td style={{color:'var(--text-dim)'}}>{l.utm_source||'—'}</td><td style={{color:'var(--text-dim)'}}>{l.utm_campaign||'—'}</td><td style={{color:'var(--text-muted)'}}>{formatDate(l.created_at)}</td><td><div style={{display:'flex',gap:4,alignItems:'center'}}><button className="btn btn-ghost btn-sm" aria-label="Ver detalhes do lead" onClick={()=>setSelectedLead(l)} style={{padding:'4px 8px'}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:'16px',height:'16px'}}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button className={`btn btn-sm ${deleting===l.id?'btn-danger':'btn-ghost'}`} aria-label="Excluir lead" onClick={()=>handleDelete(l.id,l.nome)} title={deleting===l.id?'Clique de novo para confirmar':'Excluir lead'} style={{padding:'4px 8px'}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:'16px',height:'16px'}}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div></td></tr>))}{filtered.length===0&&(<tr><td colSpan="9" style={{textAlign:'center',padding:40,color:'var(--text-muted)'}}>Nenhum lead encontrado</td></tr>)}</tbody></table></div>{showAddModal&&(<LeadFormModal title="Cadastrar novo lead" value={newLead} onChange={setNewLead} onClose={()=>setShowAddModal(false)} onSubmit={handleAddLead}/>)}</div>);
+  // Filtro por origem (entry_point): só no cliente, aplicado sobre a lista já filtrada.
+  const [origemFilter,setOrigemFilter]=useState('');
+  const origens=useMemo(()=>{const s=new Set();leads.forEach(l=>{if(l.entry_point)s.add(l.entry_point);});return Array.from(s);},[leads]);
+  const visible=useMemo(()=>origemFilter?filtered.filter(l=>l.entry_point===origemFilter):filtered,[filtered,origemFilter]);
+  return(
+    <div>
+      <div className="page-header">
+        <div><h1 className="page-title">Leads</h1><div className="page-subtitle">{visible.length} de {leads.length} leads</div></div>
+        <div className="page-actions"><button className="btn btn-secondary" onClick={()=>refreshLeads()}>{Icons.refresh} Atualizar</button><button className="btn btn-primary" onClick={()=>setShowAddModal(true)}>{Icons.userPlus} Novo Lead</button></div>
+      </div>
+      <div className="filters-row">
+        <div className="search-bar" style={{flex:1,maxWidth:340}}>{Icons.search}<input className="form-input" aria-label="Buscar leads" placeholder="Buscar por nome, clínica, email..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+        <select className="form-input" aria-label="Filtrar por status" style={{width:'auto',minWidth:160}} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">Todos os status</option>{Object.entries(STATUS_CONFIG).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select>
+        <select className="form-input" aria-label="Filtrar por fonte" style={{width:'auto',minWidth:160}} value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}><option value="">Todas as fontes</option>{sources.map(s=><option key={s} value={s}>{s}</option>)}</select>
+        <select className="form-input" aria-label="Filtrar por origem" style={{width:'auto',minWidth:160}} value={origemFilter} onChange={e=>setOrigemFilter(e.target.value)}><option value="">Todas as origens</option>{origens.map(o=><option key={o} value={o}>{entryPointLabel(o)}</option>)}</select>
+      </div>
+      {loading&&leads.length===0?(<PageLoader label="Carregando leads…"/>):(
+      <div className="table-wrap as-cards"><table className="table-cards"><thead><tr><th>Lead</th><th className="only-card">Clínica</th><th>WhatsApp</th><th>Status</th><th>Score</th><th>Fonte</th><th>Campanha</th><th>Data</th><th>Ações</th></tr></thead><tbody>
+        {visible.map(l=>(
+          <tr key={l.id}>
+            <td className="cell-main" data-label="Nome"><div className="cell-person"><Avatar name={l.nome} size="sm"/><span className="cell-stack"><span className="cell-strong">{l.nome||'—'}</span><span className="cell-sub">{l.nome_clinica||'—'}</span></span></div></td>
+            <td className="only-card" data-label="Clínica">{l.nome_clinica||'—'}</td>
+            <td data-label="WhatsApp">{l.whatsapp?(<a className="link-wa" href={`https://wa.me/55${l.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noopener">{l.whatsapp}</a>):'—'}</td>
+            <td data-label="Status"><StatusBadge status={l.status}/></td>
+            <td data-label="Score"><LeadScoreBadge classification={l.lead_classification} score={l.lead_score}/></td>
+            <td data-label="Fonte">{l.utm_source||'—'}</td>
+            <td data-label="Campanha">{l.utm_campaign||'—'}</td>
+            <td data-label="Data" className="cell-muted">{formatDate(l.created_at)}</td>
+            <td className="cell-actions" data-label="Ações"><div className="row-actions"><button className="icon-btn ghost sm" aria-label="Ver detalhes do lead" title="Ver detalhes" onClick={()=>setSelectedLead(l)}>{Icons.eye}</button><button className={`btn btn-sm ${deleting===l.id?'btn-danger':'btn-ghost'}`} aria-label={deleting===l.id?'Confirmar exclusão do lead':'Excluir lead'} onClick={()=>handleDelete(l.id,l.nome)} title={deleting===l.id?'Clique de novo para confirmar':'Excluir lead'}>{Icons.trash}{deleting===l.id&&'Confirmar'}</button></div></td>
+          </tr>
+        ))}
+        {visible.length===0&&(<tr><td colSpan="9" className="cell-empty"><EmptyState compact icon={Icons.search} title="Nenhum lead encontrado">{leads.length===0?'Cadastre o primeiro lead ou aguarde a chegada pelo formulário.':'Ajuste a busca ou os filtros para ver outros resultados.'}</EmptyState></td></tr>)}
+      </tbody></table></div>
+      )}
+      {showAddModal&&(<LeadFormModal title="Cadastrar novo lead" value={newLead} onChange={setNewLead} onClose={()=>setShowAddModal(false)} onSubmit={handleAddLead}/>)}
+    </div>
+  );
 }
 
 function CampanhasPage(){
   const {funnelLeads:leads}=useContext(AppContext);
   const campanhas=useMemo(()=>{const map={};leads.forEach(l=>{const source=l.utm_source||'Direto';const campaign=l.utm_campaign||'Sem campanha';const medium=l.utm_medium||'—';const key=`${source}||${campaign}||${medium}`;if(!map[key])map[key]={source,campaign,medium,total:0,novo:0,contatado:0,agendado:0,proposta_enviada:0,pausado:0,convertido:0,perdido:0};map[key].total++;if(map[key][l.status]!==undefined)map[key][l.status]++;});return Object.values(map).sort((a,b)=>b.total-a.total);},[leads]);
   const totals=useMemo(()=>campanhas.reduce((acc,c)=>{acc.total+=c.total;acc.convertido+=c.convertido;return acc;},{total:0,convertido:0}),[campanhas]);
-  return(<div><div className="page-header"><div><div className="page-title">Campanhas</div><div className="page-subtitle">Performance por UTM — {campanhas.length} campanhas rastreadas</div></div></div><div className="stats-grid" style={{gridTemplateColumns:'repeat(3,1fr)'}}><div className="card stat-card"><div className="stat-label">Total de campanhas</div><div className="stat-value">{campanhas.length}</div></div><div className="card stat-card"><div className="stat-label">Leads via campanha</div><div className="stat-value">{totals.total}</div></div><div className="card stat-card"><div className="stat-label">Conversão geral</div><div className="stat-value" style={{color:'var(--green)'}}>{totals.total?((totals.convertido/totals.total)*100).toFixed(1):0}%</div></div></div><div className="table-wrap"><table><thead><tr><th>Fonte</th><th>Campanha</th><th>Mídia</th><th>Total</th><th>Novos</th><th>Contatados</th><th>Agendados</th><th>Convertidos</th><th>Perdidos</th><th>Conv. %</th></tr></thead><tbody>{campanhas.map((c,i)=>(<tr key={i}><td style={{fontWeight:600}}>{c.source}</td><td>{c.campaign}</td><td style={{color:'var(--text-dim)'}}>{c.medium}</td><td style={{fontWeight:700}}>{c.total}</td><td><span className="badge badge-novo">{c.novo}</span></td><td><span className="badge badge-contatado">{c.contatado}</span></td><td><span className="badge badge-agendado">{c.agendado}</span></td><td><span className="badge badge-convertido">{c.convertido}</span></td><td><span className="badge badge-perdido">{c.perdido}</span></td><td style={{fontWeight:700,color:c.total?(c.convertido/c.total>0.1?'var(--green)':'var(--amber)'):'var(--text-muted)'}}>{c.total?((c.convertido/c.total)*100).toFixed(1):0}%</td></tr>))}{campanhas.length===0&&(<tr><td colSpan="10" style={{textAlign:'center',padding:40,color:'var(--text-muted)'}}>Nenhuma campanha registrada. Adicione UTMs nas URLs dos anúncios.</td></tr>)}</tbody></table></div></div>);
+  return(
+    <div>
+      <div className="page-header"><div><h1 className="page-title">Campanhas</h1><div className="page-subtitle">Performance por UTM — {campanhas.length} campanhas rastreadas</div></div></div>
+      <div className="stats-grid">
+        <StatCard label="Total de campanhas" icon={Icons.campaigns} tone="hub" value={campanhas.length}/>
+        <StatCard label="Leads via campanha" icon={Icons.leads} tone="blue" value={totals.total}/>
+        <StatCard label="Conversão geral" icon={Icons.target} tone="green" value={<>{totals.total?((totals.convertido/totals.total)*100).toFixed(1):0}%</>}/>
+      </div>
+      <div className="table-wrap as-cards"><table className="table-cards"><thead><tr><th>Fonte</th><th>Campanha</th><th>Mídia</th><th>Total</th><th>Novos</th><th>Contatados</th><th>Agendados</th><th>Convertidos</th><th>Perdidos</th><th>Conv. %</th></tr></thead><tbody>
+        {campanhas.map((c,i)=>(
+          <tr key={i}>
+            <td className="cell-main cell-strong" data-label="Fonte">{c.source}</td>
+            <td data-label="Campanha">{c.campaign}</td>
+            <td data-label="Mídia" className="cell-muted">{c.medium}</td>
+            <td data-label="Total" className="cell-num">{c.total}</td>
+            <td data-label="Novos"><span className="badge badge-count badge-novo">{c.novo}</span></td>
+            <td data-label="Contatados"><span className="badge badge-count badge-contatado">{c.contatado}</span></td>
+            <td data-label="Agendados"><span className="badge badge-count badge-agendado">{c.agendado}</span></td>
+            <td data-label="Convertidos"><span className="badge badge-count badge-convertido">{c.convertido}</span></td>
+            <td data-label="Perdidos"><span className="badge badge-count badge-perdido">{c.perdido}</span></td>
+            <td data-label="Conv. %" style={{fontWeight:700,color:c.total?(c.convertido/c.total>0.1?'var(--green)':'var(--amber)'):'var(--text-muted)'}}>{c.total?((c.convertido/c.total)*100).toFixed(1):0}%</td>
+          </tr>
+        ))}
+        {campanhas.length===0&&(<tr><td colSpan="10" className="cell-empty"><EmptyState compact icon={Icons.campaigns} title="Nenhuma campanha registrada">Adicione UTMs nas URLs dos anúncios.</EmptyState></td></tr>)}
+      </tbody></table></div>
+    </div>
+  );
 }
 
 function TarefasPage(){
@@ -371,10 +1071,44 @@ function TarefasPage(){
   const handleAdd=async()=>{if(!nova.titulo.trim()||!nova.data_vencimento){toast('Título e data são obrigatórios','error');return;}const selectedLead=leads.find(l=>l.id===nova.lead_id);try{await supabase.insert('crm_tarefas',{...nova,lead_id:nova.lead_id||null,lead_nome:selectedLead?.nome||null,lead_clinica:selectedLead?.nome_clinica||null,user_id:supabase.user?.id});setNova({titulo:'',descricao:'',tipo:'tarefa',prioridade:'media',lead_id:'',data_vencimento:''});setShowModal(false);toast('Tarefa criada com sucesso','success');loadTarefas();}catch(e){toast('Erro ao criar tarefa','error');}};
   const toggleStatus=async(id,current)=>{const next=current==='pendente'?'concluida':'pendente';try{await supabase.update('crm_tarefas',id,{status:next,data_conclusao:next==='concluida'?new Date().toISOString():null});toast(next==='concluida'?'Tarefa concluída':'Tarefa reaberta','success');loadTarefas();}catch(e){toast('Erro ao atualizar','error');}};
   const deleteTarefa=async(id)=>{try{await supabase.remove('crm_tarefas',id);toast('Tarefa excluída','success');loadTarefas();}catch(e){toast('Erro','error');}};
-  const prioridadeCor={baixa:'var(--text-muted)',media:'var(--blue)',alta:'var(--amber)',urgente:'var(--red)'};
-  const tipoCfg={tarefa:'📋',ligacao:'📞',reuniao:'🤝',follow_up:'🔄',lembrete:'⏰'};
   const isOverdue=(d)=>new Date(d)<new Date();
-  return(<div><div className="page-header"><div><div className="page-title">Tarefas</div><div className="page-subtitle">{filtered.length} tarefas — {tarefas.filter(t=>t.status==='pendente').length} pendentes</div></div><div style={{display:'flex',gap:8}}><button className="btn btn-primary" onClick={()=>setShowModal(true)}>{Icons.plus} Nova Tarefa</button><button className="btn btn-secondary" aria-label="Atualizar tarefas" onClick={loadTarefas}>{Icons.refresh}</button></div></div><div className="filters-row">{['pendente','em_andamento','concluida','cancelada','todas'].map(f=>(<button key={f} className={`filter-chip ${filtro===f?'active':''}`} onClick={()=>setFiltro(f)}>{f==='todas'?'Todas':f.charAt(0).toUpperCase()+f.slice(1).replace('_',' ')}</button>))}</div><div style={{display:'flex',flexDirection:'column',gap:8}}>{filtered.map(t=>(<div key={t.id} className="card" style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:14,borderLeft:`3px solid ${prioridadeCor[t.prioridade]}`,borderRadius:'var(--radius-sm)'}}><button onClick={()=>toggleStatus(t.id,t.status)} style={{width:22,height:22,borderRadius:6,border:`2px solid ${t.status==='concluida'?'var(--green)':'var(--border2)'}`,background:t.status==='concluida'?'var(--green)':'transparent',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,color:'#fff',fontSize:12}}>{t.status==='concluida'?'✓':''}</button><div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:'.9rem',textDecoration:t.status==='concluida'?'line-through':'none',color:t.status==='concluida'?'var(--text-muted)':'var(--text)'}}>{tipoCfg[t.tipo]||'📋'} {t.titulo}</div>{t.descricao&&<div style={{fontSize:'.8rem',color:'var(--text-muted)',marginTop:2}}>{t.descricao}</div>}<div style={{display:'flex',gap:8,marginTop:4,fontSize:'.75rem',color:'var(--text-muted)',flexWrap:'wrap'}}>{t.lead_nome&&<span style={{color:'var(--accent-light)'}}>{t.lead_nome}</span>}<span style={{color:isOverdue(t.data_vencimento)&&t.status!=='concluida'?'var(--red)':'var(--text-muted)'}}>{formatDateTime(t.data_vencimento)}{isOverdue(t.data_vencimento)&&t.status!=='concluida'&&' (atrasada)'}</span><span className="badge" style={{background:prioridadeCor[t.prioridade]+'22',color:prioridadeCor[t.prioridade],padding:'1px 6px',fontSize:'.65rem'}}>{t.prioridade}</span></div></div><button className="btn btn-ghost btn-sm" aria-label="Excluir tarefa" onClick={()=>deleteTarefa(t.id)}>{Icons.trash}</button></div>))}{filtered.length===0&&<div className="empty-state"><p>Nenhuma tarefa encontrada</p></div>}</div>{showModal&&(<Modal title="Nova tarefa" onClose={()=>setShowModal(false)} footer={<><button className="btn btn-secondary" onClick={()=>setShowModal(false)}>Cancelar</button><button className="btn btn-primary" onClick={handleAdd}>Criar Tarefa</button></>}><div className="form-group"><label className="form-label">Título *</label><input className="form-input" value={nova.titulo} onChange={e=>setNova({...nova,titulo:e.target.value})} placeholder="Ex: Ligar para Dr. Silva"/></div><div className="form-group"><label className="form-label">Descrição</label><textarea className="form-input" value={nova.descricao} onChange={e=>setNova({...nova,descricao:e.target.value})} placeholder="Detalhes da tarefa..." rows={2}/></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><div className="form-group"><label className="form-label">Tipo</label><select className="form-input" value={nova.tipo} onChange={e=>setNova({...nova,tipo:e.target.value})}><option value="tarefa">Tarefa</option><option value="ligacao">Ligação</option><option value="reuniao">Reunião</option><option value="follow_up">Follow-up</option><option value="lembrete">Lembrete</option></select></div><div className="form-group"><label className="form-label">Prioridade</label><select className="form-input" value={nova.prioridade} onChange={e=>setNova({...nova,prioridade:e.target.value})}><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></div></div><div className="form-group"><label className="form-label">Data e hora de vencimento *</label><input className="form-input" type="datetime-local" value={nova.data_vencimento} onChange={e=>setNova({...nova,data_vencimento:e.target.value})}/></div><div className="form-group"><label className="form-label">Vincular a um lead (opcional)</label><select className="form-input" value={nova.lead_id} onChange={e=>setNova({...nova,lead_id:e.target.value})}><option value="">Nenhum lead vinculado</option>{leads.map(l=><option key={l.id} value={l.id}>{l.nome} — {l.nome_clinica||'Sem clínica'}</option>)}</select></div></Modal>)}</div>);
+  return(
+    <div>
+      <div className="page-header">
+        <div><h1 className="page-title">Tarefas</h1><div className="page-subtitle">{filtered.length} tarefas — {tarefas.filter(t=>t.status==='pendente').length} pendentes</div></div>
+        <div className="page-actions"><button className="btn btn-secondary" aria-label="Atualizar tarefas" title="Atualizar tarefas" onClick={loadTarefas}>{Icons.refresh}</button><button className="btn btn-primary" onClick={()=>setShowModal(true)}>{Icons.plus} Nova Tarefa</button></div>
+      </div>
+      <div className="filters-row chips">{['pendente','em_andamento','concluida','cancelada','todas'].map(f=>(<button key={f} className={`filter-chip ${filtro===f?'active':''}`} aria-pressed={filtro===f} onClick={()=>setFiltro(f)}>{f==='todas'?'Todas':f.charAt(0).toUpperCase()+f.slice(1).replace('_',' ')}</button>))}</div>
+      {loading&&tarefas.length===0?(<PageLoader label="Carregando tarefas…"/>):(
+      <div className="list">
+        {filtered.map(t=>{const done=t.status==='concluida';const late=isOverdue(t.data_vencimento)&&!done;return(
+          <div key={t.id} className={`list-item prio-${t.prioridade} ${done?'is-done':''}`}>
+            <button className={`check ${done?'on':''}`} role="checkbox" aria-checked={done} aria-label={done?'Reabrir tarefa':'Concluir tarefa'} onClick={()=>toggleStatus(t.id,t.status)}><i>{Icons.check}</i></button>
+            <div className="list-main">
+              <div className="list-title">{TAREFA_ICONS[t.tipo]||Icons.tasks}<span>{t.titulo}</span></div>
+              {t.descricao&&<div className="list-desc">{t.descricao}</div>}
+              <div className="list-meta">{t.lead_nome&&<span className="lead-ref">{t.lead_nome}</span>}<span className={late?'overdue':''}>{formatDateTime(t.data_vencimento)}{late&&' (atrasada)'}</span><span className={`badge prio-${t.prioridade}`}>{t.prioridade}</span></div>
+            </div>
+            <button className="icon-btn ghost sm" aria-label="Excluir tarefa" title="Excluir tarefa" onClick={()=>deleteTarefa(t.id)}>{Icons.trash}</button>
+          </div>
+        );})}
+        {filtered.length===0&&<EmptyState icon={Icons.tasks} title="Nenhuma tarefa encontrada">Nada neste filtro. Crie uma tarefa para não perder o tempo de um follow-up.</EmptyState>}
+      </div>
+      )}
+      {showModal&&(
+        <Modal title="Nova tarefa" onClose={()=>setShowModal(false)} footer={<><button className="btn btn-secondary" onClick={()=>setShowModal(false)}>Cancelar</button><button className="btn btn-primary" onClick={handleAdd}>Criar Tarefa</button></>}>
+          <div className="form-group"><label className="form-label" htmlFor="tf-titulo">Título *</label><input id="tf-titulo" className="form-input" value={nova.titulo} onChange={e=>setNova({...nova,titulo:e.target.value})} placeholder="Ex: Ligar para Dr. Silva"/></div>
+          <div className="form-group"><label className="form-label" htmlFor="tf-desc">Descrição</label><textarea id="tf-desc" className="form-input" value={nova.descricao} onChange={e=>setNova({...nova,descricao:e.target.value})} placeholder="Detalhes da tarefa..." rows={2}/></div>
+          <div className="form-row">
+            <div className="form-group"><label className="form-label" htmlFor="tf-tipo">Tipo</label><select id="tf-tipo" className="form-input" value={nova.tipo} onChange={e=>setNova({...nova,tipo:e.target.value})}><option value="tarefa">Tarefa</option><option value="ligacao">Ligação</option><option value="reuniao">Reunião</option><option value="follow_up">Follow-up</option><option value="lembrete">Lembrete</option></select></div>
+            <div className="form-group"><label className="form-label" htmlFor="tf-prio">Prioridade</label><select id="tf-prio" className="form-input" value={nova.prioridade} onChange={e=>setNova({...nova,prioridade:e.target.value})}><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></div>
+          </div>
+          <div className="form-group"><label className="form-label" htmlFor="tf-data">Data e hora de vencimento *</label><input id="tf-data" className="form-input" type="datetime-local" value={nova.data_vencimento} onChange={e=>setNova({...nova,data_vencimento:e.target.value})}/></div>
+          <div className="form-group" style={{marginBottom:0}}><label className="form-label" htmlFor="tf-lead">Vincular a um lead (opcional)</label><select id="tf-lead" className="form-input" value={nova.lead_id} onChange={e=>setNova({...nova,lead_id:e.target.value})}><option value="">Nenhum lead vinculado</option>{leads.map(l=><option key={l.id} value={l.id}>{l.nome} — {l.nome_clinica||'Sem clínica'}</option>)}</select></div>
+        </Modal>
+      )}
+    </div>
+  );
 }
 
 function LeadDetailPanel({lead,onClose}){
@@ -387,7 +1121,131 @@ function LeadDetailPanel({lead,onClose}){
   const handleStatusChange=async(newStatus)=>{setEditStatus(newStatus);await updateLead(lead.id,{status:newStatus,atendido_por:profile?.nome||'Sistema'});await addAtividade('mudanca_status',`Status alterado de ${STATUS_CONFIG[lead.status]?.label} para ${STATUS_CONFIG[newStatus]?.label}`,true);toast(`Status atualizado para ${STATUS_CONFIG[newStatus]?.label}`,'success');};
   const handleSaveNotas=async()=>{await updateLead(lead.id,{notas_internas:notas});toast('Notas salvas','success');};
   const addAtividade=async(tipo,descricao,silent=false)=>{try{setLoadingAtv(true);await supabase.insert('crm_atividades',{lead_id:lead.id,user_id:supabase.user?.id,tipo:tipo||tipoAtividade,descricao:descricao||novaAtividade});setNovaAtividade('');await loadAtividades();if(!silent)toast('Atividade registrada','success');}catch(e){toast('Erro ao registrar atividade','error');}setLoadingAtv(false);};
-  return(<div className="detail-panel"><div className="detail-header"><div><div style={{fontSize:'1.1rem',fontWeight:700}}>{lead.nome||'Sem nome'}</div><div style={{fontSize:'.8rem',color:'var(--text-dim)',marginTop:2}}>{lead.nome_clinica||''}</div></div><button onClick={onClose} aria-label="Fechar" style={{background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:'8px',width:'36px',height:'36px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'var(--text)'}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{width:'18px',height:'18px'}}><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div className="detail-body"><div className="detail-section"><div className="detail-section-title">Status atual</div><div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{Object.entries(STATUS_CONFIG).map(([key,cfg])=>(<button key={key} className={`btn btn-sm ${editStatus===key?'':'btn-ghost'}`} style={editStatus===key?{background:cfg.color,color:'#fff',borderColor:cfg.color}:{}} onClick={()=>handleStatusChange(key)}>{cfg.label}</button>))}</div></div><div className="detail-section"><div className="detail-section-title">Dados de contato</div><div className="detail-field"><span className="detail-field-label">E-mail</span><span className="detail-field-value">{lead.email||'—'}</span></div><div className="detail-field"><span className="detail-field-label">WhatsApp</span><span className="detail-field-value">{lead.whatsapp?<a href={`https://wa.me/55${lead.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noopener" style={{color:'var(--green)',textDecoration:'none'}}>{lead.whatsapp}</a>:'—'}</span></div>{lead.whatsapp_clinica&&<div className="detail-field"><span className="detail-field-label">WhatsApp clínica</span><span className="detail-field-value" style={{color:'var(--green)'}}>{lead.whatsapp_clinica}</span></div>}<div className="detail-field"><span className="detail-field-label">Cidade</span><span className="detail-field-value">{lead.cidade||'—'}</span></div>{lead.instagram&&<div className="detail-field"><span className="detail-field-label">Instagram</span><span className="detail-field-value"><a href={`https://instagram.com/${lead.instagram.replace('@','')}`} target="_blank" rel="noopener" style={{color:'var(--accent-light)',textDecoration:'none'}}>{lead.instagram}</a></span></div>}<div className="detail-field"><span className="detail-field-label">Chegou em</span><span className="detail-field-value">{formatDateTime(lead.created_at)}</span></div>{lead.data_agendamento&&<div className="detail-field"><span className="detail-field-label">Agendamento</span><span className="detail-field-value" style={{color:'var(--green)',fontWeight:700}}>{formatDateTime(lead.data_agendamento)}</span></div>}{lead.atendido_por&&<div className="detail-field"><span className="detail-field-label">Atendido por</span><span className="detail-field-value">{lead.atendido_por}</span></div>}</div><div className="detail-section"><div className="detail-section-title">Perfil profissional</div>{lead.perfil_usuario&&<div className="detail-field"><span className="detail-field-label">Perfil</span><span className="detail-field-value">{lead.perfil_usuario}</span></div>}<div className="detail-field"><span className="detail-field-label">Clínica</span><span className="detail-field-value">{lead.nome_clinica||'—'}</span></div>{lead.especialidade&&<div className="detail-field"><span className="detail-field-label">Especialidade</span><span className="detail-field-value">{lead.especialidade}</span></div>}{(lead.segmento&&!lead.especialidade)&&<div className="detail-field"><span className="detail-field-label">Segmento</span><span className="detail-field-value">{lead.segmento}</span></div>}<div className="detail-field"><span className="detail-field-label">Cargo</span><span className="detail-field-value">{lead.cargo||'—'}</span></div>{lead.autonomia_decisao&&<div className="detail-field"><span className="detail-field-label">Autonomia decisão</span><span className="detail-field-value">{lead.autonomia_decisao}</span></div>}</div><div className="detail-section"><div className="detail-section-title">Operação e financeiro</div>{lead.desafios&&<div className="detail-field"><span className="detail-field-label">Desafios</span><span className="detail-field-value" style={{fontSize:'.8rem',maxWidth:'65%'}}>{lead.desafios}</span></div>}{(lead.maior_dor&&!lead.desafios)&&<div className="detail-field"><span className="detail-field-label">Maior dor</span><span className="detail-field-value">{lead.maior_dor}</span></div>}{lead.impacto_faturamento!=null&&<div className="detail-field"><span className="detail-field-label">Impacto faturamento</span><span className="detail-field-value" style={{color:lead.impacto_faturamento>=7?'var(--red)':lead.impacto_faturamento>=4?'var(--amber)':'var(--green)',fontWeight:700}}>{lead.impacto_faturamento}/10</span></div>}{lead.ticket_medio&&<div className="detail-field"><span className="detail-field-label">Ticket médio</span><span className="detail-field-value">{lead.ticket_medio}</span></div>}{lead.faturamento_mensal&&<div className="detail-field"><span className="detail-field-label">Faturamento mensal</span><span className="detail-field-value" style={{fontWeight:600}}>{lead.faturamento_mensal}</span></div>}{(lead.volume_atendimentos&&!lead.faturamento_mensal)&&<div className="detail-field"><span className="detail-field-label">Volume atend.</span><span className="detail-field-value">{lead.volume_atendimentos}</span></div>}{lead.urgencia&&<div className="detail-field"><span className="detail-field-label">Urgência</span><span className="detail-field-value" style={{color:(lead.urgencia||'').includes('Alta')?'var(--red)':'var(--amber)',fontWeight:700}}>{lead.urgencia}</span></div>}{lead.orcamento_investir&&<div className="detail-field"><span className="detail-field-label">Orçamento p/ investir</span><span className="detail-field-value">{lead.orcamento_investir}</span></div>}{(lead.orcamento&&!lead.orcamento_investir)&&<div className="detail-field"><span className="detail-field-label">Orçamento</span><span className="detail-field-value">{lead.orcamento}</span></div>}{lead.interesses&&<div className="detail-field"><span className="detail-field-label">Interesses</span><span className="detail-field-value" style={{fontSize:'.8rem',maxWidth:'65%'}}>{lead.interesses}</span></div>}</div>{(lead.investe_trafego||lead.plataformas_ads||lead.servicos_desejados)&&(<div className="detail-section"><div className="detail-section-title">Tráfego e serviços</div>{lead.investe_trafego&&<div className="detail-field"><span className="detail-field-label">Investe em tráfego</span><span className="detail-field-value">{lead.investe_trafego}</span></div>}{lead.plataformas_ads&&<div className="detail-field"><span className="detail-field-label">Plataformas</span><span className="detail-field-value" style={{fontSize:'.8rem',maxWidth:'65%'}}>{lead.plataformas_ads}</span></div>}{lead.servicos_desejados&&<div className="detail-field"><span className="detail-field-label">Serviços desejados</span><span className="detail-field-value" style={{fontSize:'.75rem',maxWidth:'65%'}}>{lead.servicos_desejados}</span></div>}</div>)}{(lead.entry_point||lead.id_origem)&&(<div className="detail-section"><div className="detail-section-title">Origem</div>{lead.entry_point&&<div className="detail-field"><span className="detail-field-label">Entry point</span><span className="detail-field-value"><span className="badge" style={{background:'rgba(155,89,182,.15)',color:'var(--accent-light)'}}>{lead.entry_point==='landing_page'?'🤖 LP de IA':lead.entry_point==='lp_trafego'?'📊 LP Tráfego':lead.entry_point}</span></span></div>}{lead.id_origem&&<div className="detail-field"><span className="detail-field-label">ID origem</span><span className="detail-field-value">{lead.id_origem}</span></div>}</div>)}{(lead.lead_score||lead.lead_classification)&&(<div className="detail-section"><div className="detail-section-title">Lead Score</div><div style={{display:'flex',alignItems:'center',gap:12}}><div style={{width:56,height:56,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,fontSize:'1.2rem',color:'#fff',background:lead.lead_classification==='HOT'?'var(--red)':lead.lead_classification==='WARM'?'var(--amber)':'var(--blue)'}}>{lead.lead_score||0}</div><div><span className="badge" style={{padding:'4px 14px',fontSize:'.85rem',fontWeight:700,background:lead.lead_classification==='HOT'?'rgba(255,107,107,.15)':lead.lead_classification==='WARM'?'rgba(253,203,110,.15)':'rgba(116,185,255,.15)',color:lead.lead_classification==='HOT'?'var(--red)':lead.lead_classification==='WARM'?'var(--amber)':'var(--blue)'}}>{lead.lead_classification||'N/A'}</span><div style={{fontSize:'.75rem',color:'var(--text-muted)',marginTop:4}}>{lead.lead_classification==='HOT'?'Alta prioridade — contato imediato':lead.lead_classification==='WARM'?'Média prioridade — agendar contato':'Baixa prioridade — nutrir'}</div></div></div></div>)}{(lead.utm_source||lead.utm_campaign||lead.utm_medium)&&(<div className="detail-section"><div className="detail-section-title">Rastreamento UTM</div>{lead.utm_source&&<div className="detail-field"><span className="detail-field-label">Source</span><span className="detail-field-value">{lead.utm_source}</span></div>}{lead.utm_medium&&<div className="detail-field"><span className="detail-field-label">Medium</span><span className="detail-field-value">{lead.utm_medium}</span></div>}{lead.utm_campaign&&<div className="detail-field"><span className="detail-field-label">Campaign</span><span className="detail-field-value">{lead.utm_campaign}</span></div>}{lead.utm_term&&<div className="detail-field"><span className="detail-field-label">Term</span><span className="detail-field-value">{lead.utm_term}</span></div>}{lead.utm_content&&<div className="detail-field"><span className="detail-field-label">Content</span><span className="detail-field-value">{lead.utm_content}</span></div>}</div>)}<div className="detail-section"><div className="detail-section-title">Valor do contrato</div><div style={{display:'flex',gap:8,alignItems:'center'}}><span style={{color:'var(--text-muted)',fontSize:'.9rem'}}>R$</span><input className="form-input" type="number" step="0.01" value={valorFechamento} onChange={e=>setValorFechamento(e.target.value)} placeholder="0,00" style={{flex:1}}/><button className="btn btn-success btn-sm" onClick={async()=>{await updateLead(lead.id,{valor_fechamento:parseFloat(valorFechamento)||0});toast('Valor atualizado','success');}}>Salvar</button></div></div><div className="detail-section"><div className="detail-section-title">Notas internas</div><textarea className="form-input" value={notas} onChange={e=>setNotas(e.target.value)} placeholder="Anotações sobre este lead..." rows={3}/><button className="btn btn-secondary btn-sm" style={{marginTop:8}} onClick={handleSaveNotas}>Salvar notas</button></div><div className="detail-section"><div className="detail-section-title">Registrar atividade</div><div style={{display:'flex',gap:8,marginBottom:8}}><select className="form-input" style={{width:'auto'}} value={tipoAtividade} onChange={e=>setTipoAtividade(e.target.value)}>{Object.entries(ATIVIDADE_TIPOS).filter(([k])=>k!=='mudanca_status').map(([k,v])=>(<option key={k} value={k}>{v.icon} {v.label}</option>))}</select><input className="form-input" style={{flex:1}} placeholder="Descreva a atividade..." value={novaAtividade} onChange={e=>setNovaAtividade(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&novaAtividade.trim())addAtividade();}}/><button className="btn btn-primary btn-sm" onClick={()=>novaAtividade.trim()&&addAtividade()} disabled={loadingAtv||!novaAtividade.trim()}>{loadingAtv?<div className="spinner" style={{width:14,height:14}}/>:'+'}</button></div></div><div className="detail-section"><div className="detail-section-title">Histórico de atividades</div>{atividades.length===0?(<div style={{padding:16,textAlign:'center',color:'var(--text-muted)',fontSize:'.85rem'}}>Nenhuma atividade registrada</div>):(<div className="timeline">{atividades.map(a=>(<div key={a.id} className="timeline-item"><div className={`timeline-dot ${a.tipo}`}/><div className="timeline-time">{formatDateTime(a.created_at)} — {ATIVIDADE_TIPOS[a.tipo]?.icon} {ATIVIDADE_TIPOS[a.tipo]?.label}</div><div className="timeline-text">{a.descricao}</div></div>))}</div>)}</div><div className="detail-section"><div className="detail-section-title">Ações rápidas</div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{lead.status==='parcial'&&lead.whatsapp&&(<a href={`https://wa.me/55${lead.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent('Oi '+firstName(lead.nome)+'! Vi que você começou a preencher nosso formulário da '+(lead.nome_clinica||'clínica')+' mas não finalizou. Posso te ajudar a concluir?')}`} target="_blank" rel="noopener" className="btn btn-success btn-sm" style={{textDecoration:'none'}}>{Icons.whatsapp} Follow-up parcial</a>)}{lead.whatsapp&&(<a href={`https://wa.me/55${lead.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noopener" className="btn btn-success btn-sm" style={{textDecoration:'none'}}>{Icons.whatsapp} WhatsApp</a>)}{lead.whatsapp&&(<a href={`tel:+55${lead.whatsapp.replace(/\D/g,'')}`} className="btn btn-secondary btn-sm" style={{textDecoration:'none'}}>{Icons.phone} Ligar</a>)}{lead.email&&(<a href={`mailto:${lead.email}`} className="btn btn-secondary btn-sm" style={{textDecoration:'none'}}>📧 E-mail</a>)}</div></div></div></div>);
+  const waDigits=(lead.whatsapp||'').replace(/\D/g,'');
+  const tone=scoreTone(lead.lead_classification);
+  return(
+    <>
+    <div className="scrim over-panel" onClick={onClose}/>
+    <aside className="detail-panel" role="dialog" aria-label={`Detalhes de ${lead.nome||'lead'}`}>
+      <div className="detail-header">
+        <Avatar name={lead.nome} size="lg"/>
+        <div className="detail-heading"><div className="detail-name">{lead.nome||'Sem nome'}</div><div className="detail-sub">{lead.nome_clinica||''}</div></div>
+        <button className="icon-btn" onClick={onClose} aria-label="Fechar">{Icons.close}</button>
+      </div>
+      {(lead.whatsapp||lead.email)&&(
+        <div className="detail-quick" aria-label="Ações rápidas">
+          {lead.status==='parcial'&&lead.whatsapp&&(<a href={`https://wa.me/55${waDigits}?text=${encodeURIComponent('Oi '+firstName(lead.nome)+'! Vi que você começou a preencher nosso formulário da '+(lead.nome_clinica||'clínica')+' mas não finalizou. Posso te ajudar a concluir?')}`} target="_blank" rel="noopener" className="btn btn-success btn-sm">{Icons.whatsapp} Follow-up parcial</a>)}
+          {lead.whatsapp&&(<a href={`https://wa.me/55${waDigits}`} target="_blank" rel="noopener" className="btn btn-success btn-sm">{Icons.whatsapp} WhatsApp</a>)}
+          {lead.whatsapp&&(<a href={`tel:+55${waDigits}`} className="btn btn-secondary btn-sm">{Icons.phone} Ligar</a>)}
+          {lead.email&&(<a href={`mailto:${lead.email}`} className="btn btn-secondary btn-sm">{Icons.mail} E-mail</a>)}
+        </div>
+      )}
+      <div className="detail-body">
+        <div className="detail-section">
+          <div className="detail-section-title">Status atual</div>
+          {lead.status==='parcial'&&<div style={{marginBottom:10}}><StatusBadge status="parcial"/></div>}
+          <div className="status-picker" role="group" aria-label="Alterar status">{Object.entries(STATUS_CONFIG).map(([key,cfg])=>(<button key={key} className={`status-chip ${editStatus===key?'active':''}`} aria-pressed={editStatus===key} style={{'--c':cfg.color}} onClick={()=>handleStatusChange(key)}>{cfg.label}</button>))}</div>
+        </div>
+        {(lead.lead_score||lead.lead_classification)&&(
+          <div className="detail-section">
+            <div className="detail-section-title">Lead Score</div>
+            <div className="score-block">
+              <div className={`score-ring score-${tone}`}>{lead.lead_score||0}</div>
+              <div><span className={`badge score-${tone}`}>{lead.lead_classification||'N/A'}</span><div className="score-hint">{lead.lead_classification==='HOT'?'Alta prioridade — contato imediato':lead.lead_classification==='WARM'?'Média prioridade — agendar contato':'Baixa prioridade — nutrir'}</div></div>
+            </div>
+          </div>
+        )}
+        <div className="detail-section">
+          <div className="detail-section-title">Dados de contato</div>
+          <Field label="E-mail">{lead.email||'—'}</Field>
+          <Field label="WhatsApp">{lead.whatsapp?<a className="link-wa" href={`https://wa.me/55${waDigits}`} target="_blank" rel="noopener">{lead.whatsapp}</a>:'—'}</Field>
+          {lead.whatsapp_clinica&&<Field label="WhatsApp clínica" tone="green">{lead.whatsapp_clinica}</Field>}
+          <Field label="Cidade">{lead.cidade||'—'}</Field>
+          {lead.instagram&&<Field label="Instagram"><a href={`https://instagram.com/${lead.instagram.replace('@','')}`} target="_blank" rel="noopener">{lead.instagram}</a></Field>}
+          <Field label="Chegou em">{formatDateTime(lead.created_at)}</Field>
+          {lead.data_agendamento&&<Field label="Agendamento" tone="green">{formatDateTime(lead.data_agendamento)}</Field>}
+          {lead.atendido_por&&<Field label="Atendido por">{lead.atendido_por}</Field>}
+        </div>
+        <div className="detail-section">
+          <div className="detail-section-title">Perfil profissional</div>
+          {lead.perfil_usuario&&<Field label="Perfil">{lead.perfil_usuario}</Field>}
+          <Field label="Clínica">{lead.nome_clinica||'—'}</Field>
+          {lead.especialidade&&<Field label="Especialidade">{lead.especialidade}</Field>}
+          {(lead.segmento&&!lead.especialidade)&&<Field label="Segmento">{lead.segmento}</Field>}
+          <Field label="Cargo">{lead.cargo||'—'}</Field>
+          {lead.autonomia_decisao&&<Field label="Autonomia decisão">{lead.autonomia_decisao}</Field>}
+        </div>
+        <div className="detail-section">
+          <div className="detail-section-title">Operação e financeiro</div>
+          {lead.desafios&&<Field label="Desafios" long>{lead.desafios}</Field>}
+          {(lead.maior_dor&&!lead.desafios)&&<Field label="Maior dor">{lead.maior_dor}</Field>}
+          {lead.impacto_faturamento!=null&&<Field label="Impacto faturamento" tone={lead.impacto_faturamento>=7?'red':lead.impacto_faturamento>=4?'amber':'green'}>{lead.impacto_faturamento}/10</Field>}
+          {lead.ticket_medio&&<Field label="Ticket médio">{lead.ticket_medio}</Field>}
+          {lead.faturamento_mensal&&<Field label="Faturamento mensal">{lead.faturamento_mensal}</Field>}
+          {(lead.volume_atendimentos&&!lead.faturamento_mensal)&&<Field label="Volume atend.">{lead.volume_atendimentos}</Field>}
+          {lead.urgencia&&<Field label="Urgência" tone={(lead.urgencia||'').includes('Alta')?'red':'amber'}>{lead.urgencia}</Field>}
+          {lead.orcamento_investir&&<Field label="Orçamento p/ investir">{lead.orcamento_investir}</Field>}
+          {(lead.orcamento&&!lead.orcamento_investir)&&<Field label="Orçamento">{lead.orcamento}</Field>}
+          {lead.interesses&&<Field label="Interesses" long>{lead.interesses}</Field>}
+        </div>
+        {cleanObservacao(lead.observacao)&&(
+          <div className="detail-section">
+            <div className="detail-section-title">Observação</div>
+            <p className="note-text">{cleanObservacao(lead.observacao)}</p>
+          </div>
+        )}
+        {(lead.investe_trafego||lead.plataformas_ads||lead.servicos_desejados)&&(
+          <div className="detail-section">
+            <div className="detail-section-title">Tráfego e serviços</div>
+            {lead.investe_trafego&&<Field label="Investe em tráfego">{lead.investe_trafego}</Field>}
+            {lead.plataformas_ads&&<Field label="Plataformas" long>{lead.plataformas_ads}</Field>}
+            {lead.servicos_desejados&&<Field label="Serviços desejados" long>{lead.servicos_desejados}</Field>}
+          </div>
+        )}
+        {(lead.entry_point||lead.id_origem)&&(
+          <div className="detail-section">
+            <div className="detail-section-title">Origem</div>
+            {lead.entry_point&&<Field label="Entry point"><span className="badge badge-agendado">{entryPointLabel(lead.entry_point)}</span></Field>}
+            {lead.id_origem&&<Field label="ID origem">{lead.id_origem}</Field>}
+          </div>
+        )}
+        {(lead.utm_source||lead.utm_campaign||lead.utm_medium)&&(
+          <div className="detail-section">
+            <div className="detail-section-title">Rastreamento UTM</div>
+            {lead.utm_source&&<Field label="Source">{lead.utm_source}</Field>}
+            {lead.utm_medium&&<Field label="Medium">{lead.utm_medium}{(lead.utm_source==='meta'&&lead.utm_medium==='lead_form')&&' · formulário instantâneo'}</Field>}
+            {lead.utm_campaign&&<Field label="Campaign">{lead.utm_campaign}</Field>}
+            {lead.utm_term&&<Field label="Term">{lead.utm_term}</Field>}
+            {lead.utm_content&&<Field label="Content">{lead.utm_content}</Field>}
+          </div>
+        )}
+        <div className="detail-section">
+          <label className="detail-section-title" htmlFor="dp-valor" style={{display:'block'}}>Valor do contrato</label>
+          <div className="inline-form"><span className="prefix">R$</span><input id="dp-valor" className="form-input" type="number" inputMode="decimal" step="0.01" value={valorFechamento} onChange={e=>setValorFechamento(e.target.value)} placeholder="0,00"/><button className="btn btn-success" onClick={async()=>{await updateLead(lead.id,{valor_fechamento:parseFloat(valorFechamento)||0});toast('Valor atualizado','success');}}>Salvar</button></div>
+        </div>
+        <div className="detail-section">
+          <label className="detail-section-title" htmlFor="dp-notas" style={{display:'block'}}>Notas internas</label>
+          <textarea id="dp-notas" className="form-input" value={notas} onChange={e=>setNotas(e.target.value)} placeholder="Anotações sobre este lead..." rows={3}/>
+          <button className="btn btn-secondary btn-sm" style={{marginTop:8}} onClick={handleSaveNotas}>Salvar notas</button>
+        </div>
+        <div className="detail-section">
+          <div className="detail-section-title">Registrar atividade</div>
+          <div className="inline-form wrap">
+            <select className="form-input" aria-label="Tipo de atividade" style={{flex:'0 0 auto',width:'auto'}} value={tipoAtividade} onChange={e=>setTipoAtividade(e.target.value)}>{Object.entries(ATIVIDADE_TIPOS).filter(([k])=>k!=='mudanca_status').map(([k,v])=>(<option key={k} value={k}>{v.label}</option>))}</select>
+            <input className="form-input" aria-label="Descrição da atividade" placeholder="Descreva a atividade..." value={novaAtividade} onChange={e=>setNovaAtividade(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&novaAtividade.trim())addAtividade();}}/>
+            <button className="btn btn-primary" aria-label="Registrar atividade" onClick={()=>novaAtividade.trim()&&addAtividade()} disabled={loadingAtv||!novaAtividade.trim()}>{loadingAtv?<div className="spinner" style={{width:14,height:14}}/>:Icons.plus}</button>
+          </div>
+        </div>
+        <div className="detail-section">
+          <div className="detail-section-title">Histórico de atividades</div>
+          {atividades.length===0?(<EmptyState compact icon={Icons.clock} title="Nenhuma atividade registrada">Ligações, mensagens e mudanças de status ficam registradas aqui.</EmptyState>):(
+            <div className="timeline">{atividades.map(a=>(<div key={a.id} className="timeline-item"><div className={`timeline-dot ${a.tipo}`}/><div className="timeline-time"><b>{ATIVIDADE_TIPOS[a.tipo]?.label}</b> · {formatDateTime(a.created_at)}{(!a.user_id&&a.metadata?.auto===true)&&<> · <span className="by-system">Sistema</span></>}</div><div className="timeline-text">{a.descricao}</div></div>))}</div>
+          )}
+        </div>
+      </div>
+    </aside>
+    </>
+  );
 }
 
 function ConfigPage(){
@@ -395,7 +1253,30 @@ function ConfigPage(){
   const [users,setUsers]=useState([]);
   useEffect(()=>{loadUsers();},[]);
   const loadUsers=async()=>{try{const data=await supabase.query('crm_users');setUsers(data);}catch(e){console.error(e);}};
-  return(<div><div className="page-header"><div><div className="page-title">Configurações</div><div className="page-subtitle">Gerenciamento do sistema</div></div></div><div className="card" style={{marginBottom:16}}><h3 style={{fontSize:'.95rem',fontWeight:700,marginBottom:16}}>Meu perfil</h3><div className="detail-field"><span className="detail-field-label">Nome</span><span className="detail-field-value">{profile?.nome||'—'}</span></div><div className="detail-field"><span className="detail-field-label">E-mail</span><span className="detail-field-value">{profile?.email||supabase.user?.email||'—'}</span></div><div className="detail-field"><span className="detail-field-label">Função</span><span className="detail-field-value">{profile?.role==='admin'?'Administrador':'Vendedor'}</span></div></div><div className="card" style={{marginBottom:16}}><h3 style={{fontSize:'.95rem',fontWeight:700,marginBottom:16}}>Equipe ({users.length} usuários)</h3><div className="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Função</th><th>Status</th></tr></thead><tbody>{users.map(u=>(<tr key={u.id}><td style={{fontWeight:600}}>{u.nome}</td><td>{u.email}</td><td><span className={`badge ${u.role==='admin'?'badge-agendado':'badge-novo'}`}>{u.role==='admin'?'Admin':'Vendedor'}</span></td><td><span className={`badge ${u.ativo?'badge-convertido':'badge-perdido'}`}>{u.ativo?'Ativo':'Inativo'}</span></td></tr>))}</tbody></table></div><p style={{fontSize:'.8rem',color:'var(--text-muted)',marginTop:12}}>Para adicionar novos usuários, crie-os no Supabase Authentication. O primeiro usuário criado é automaticamente admin.</p></div><div className="card"><h3 style={{fontSize:'.95rem',fontWeight:700,marginBottom:16}}>Integração do formulário</h3><p style={{fontSize:'.85rem',color:'var(--text-dim)',marginBottom:12}}>Para rastrear campanhas via UTM, adicione os parâmetros nas URLs dos anúncios:</p><div style={{background:'var(--bg)',padding:14,borderRadius:'var(--radius-sm)',fontFamily:'monospace',fontSize:'.8rem',color:'var(--accent-light)',wordBreak:'break-all'}}>{FORMS_URL}<span style={{color:'var(--green)'}}>?utm_source=meta&utm_medium=cpc&utm_campaign=nome-da-campanha</span></div><p style={{fontSize:'.8rem',color:'var(--text-muted)',marginTop:12}}>O formulário captura automaticamente os UTMs da URL e grava junto com o lead no Supabase.</p></div></div>);
+  return(
+    <div>
+      <div className="page-header"><div><h1 className="page-title">Configurações</h1><div className="page-subtitle">Gerenciamento do sistema</div></div></div>
+      <div className="stack">
+        <div className="card">
+          <h2 className="card-title">Meu perfil</h2>
+          <Field label="Nome">{profile?.nome||'—'}</Field>
+          <Field label="E-mail">{profile?.email||supabase.user?.email||'—'}</Field>
+          <Field label="Função">{profile?.role==='admin'?'Administrador':'Vendedor'}</Field>
+        </div>
+        <div className="card">
+          <h2 className="card-title">Equipe<small>{users.length} usuários</small></h2>
+          <div className="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Função</th><th>Status</th></tr></thead><tbody>{users.map(u=>(<tr key={u.id}><td><div className="cell-person"><Avatar name={u.nome} size="sm"/><span className="cell-strong">{u.nome}</span></div></td><td>{u.email}</td><td><span className={`badge ${u.role==='admin'?'badge-agendado':'badge-novo'}`}>{u.role==='admin'?'Admin':'Vendedor'}</span></td><td><span className={`badge badge-dot ${u.ativo?'badge-convertido':'badge-perdido'}`}>{u.ativo?'Ativo':'Inativo'}</span></td></tr>))}</tbody></table></div>
+          <p className="help" style={{marginTop:12}}>Para adicionar novos usuários, crie-os no Supabase Authentication. O primeiro usuário criado é automaticamente admin.</p>
+        </div>
+        <div className="card">
+          <h2 className="card-title">Integração do formulário</h2>
+          <p className="help" style={{marginBottom:12,color:'var(--text-2)'}}>Para rastrear campanhas via UTM, adicione os parâmetros nas URLs dos anúncios:</p>
+          <div className="code-block">{FORMS_URL}<span>?utm_source=meta&utm_medium=cpc&utm_campaign=nome-da-campanha</span></div>
+          <p className="help" style={{marginTop:12}}>O formulário captura automaticamente os UTMs da URL e grava junto com o lead no Supabase.</p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ParciaisPage(){
@@ -404,7 +1285,26 @@ function ParciaisPage(){
   const list=useMemo(()=>parcialLeads.filter(l=>matchLeadSearch(l,search)).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)),[parcialLeads,search]);
   const novos24h=useMemo(()=>parcialLeads.filter(l=>isRecent24h(l.created_at)).length,[parcialLeads]);
   const waFollowUp=(l)=>{const msg=`Oi ${firstName(l.nome)}! Vi que você começou a preencher nosso formulário da ${l.nome_clinica||'clínica'} mas não finalizou. Posso te ajudar a concluir?`;return `https://wa.me/55${(l.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;};
-  return(<div><div className="page-header"><div><div className="page-title">Parciais (abandono)</div><div className="page-subtitle">{parcialLeads.length} contatos incompletos — {novos24h} nas últimas 24h</div></div></div><div className="filters-row"><div className="search-bar" style={{flex:1,maxWidth:320}}>{Icons.search}<input className="form-input" placeholder="Buscar por nome, clínica, WhatsApp..." value={search} onChange={e=>setSearch(e.target.value)}/></div></div>{list.length===0?(<div className="empty-state"><p>Nenhum lead parcial no momento 🎉</p></div>):(<div style={{display:'flex',flexDirection:'column',gap:8}}>{list.map(l=>(<div key={l.id} className="card" style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:14,borderLeft:'3px solid var(--amber)',borderRadius:'var(--radius-sm)'}}><div style={{flex:1,minWidth:0}}><div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontWeight:600}}>{l.nome||'Sem nome'}</span><StatusBadge status="parcial"/>{isRecent24h(l.created_at)&&<span className="badge" style={{background:'var(--amber-glow)',color:'var(--amber)'}}>novo 24h</span>}</div><div style={{fontSize:'.8rem',color:'var(--text-muted)',marginTop:2}}>{l.nome_clinica||'Sem clínica'}{l.whatsapp?` • ${l.whatsapp}`:''}{l.email?` • ${l.email}`:''}</div><div style={{fontSize:'.72rem',color:'var(--text-dim)',marginTop:2}}>Chegou {timeAgo(l.created_at)} • {l.utm_source||l.utm_campaign||'Direto'}</div></div><div style={{display:'flex',gap:6,alignItems:'center',flexShrink:0}}>{l.whatsapp&&<a href={waFollowUp(l)} target="_blank" rel="noopener" className="btn btn-success btn-sm" style={{textDecoration:'none'}}>{Icons.whatsapp} Follow-up</a>}<button className="btn btn-ghost btn-sm" aria-label="Ver detalhes" onClick={()=>setSelectedLead(l)}>{Icons.eye}</button></div></div>))}</div>)}</div>);
+  return(
+    <div>
+      <div className="page-header"><div><h1 className="page-title">Parciais (abandono)</h1><div className="page-subtitle">{parcialLeads.length} contatos incompletos — {novos24h} nas últimas 24h</div></div></div>
+      <div className="filters-row"><div className="search-bar" style={{flex:1,maxWidth:340}}>{Icons.search}<input className="form-input" aria-label="Buscar parciais" placeholder="Buscar por nome, clínica, WhatsApp..." value={search} onChange={e=>setSearch(e.target.value)}/></div></div>
+      {list.length===0?(<EmptyState icon={Icons.check} title="Nenhum lead parcial no momento">Quem começar o formulário e não concluir aparece aqui para follow-up.</EmptyState>):(
+        <div className="list">
+          {list.map(l=>(
+            <div key={l.id} className="list-item is-parcial">
+              <div className="list-main">
+                <div className="list-title"><span>{l.nome||'Sem nome'}</span><StatusBadge status="parcial"/>{isRecent24h(l.created_at)&&<span className="badge badge-contatado">novo 24h</span>}</div>
+                <div className="list-desc">{l.nome_clinica||'Sem clínica'}{l.whatsapp?` • ${l.whatsapp}`:''}{l.email?` • ${l.email}`:''}</div>
+                <div className="list-meta">Chegou {timeAgo(l.created_at)} • {l.utm_source||l.utm_campaign||'Direto'}</div>
+              </div>
+              <div className="list-actions">{l.whatsapp&&<a href={waFollowUp(l)} target="_blank" rel="noopener" className="btn btn-success btn-sm">{Icons.whatsapp} Follow-up</a>}<button className="icon-btn sm" aria-label="Ver detalhes" title="Ver detalhes" onClick={()=>setSelectedLead(l)}>{Icons.eye}</button></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function App(){
@@ -430,11 +1330,26 @@ function App(){
   // atual do Supabase, então a graduação 'parcial' -> 'novo' move o lead de lista sozinha.
   const funnelLeads=useMemo(()=>leads.filter(l=>l.status!=='parcial'),[leads]);
   const parcialLeads=useMemo(()=>leads.filter(l=>l.status==='parcial'),[leads]);
-  if(initializing)return<div className="loading-screen"><div className="spinner"/><div style={{color:'var(--text-muted)'}}>Carregando...</div></div>;
+  if(initializing)return<div className="loading-screen"><PrismLoader label="Carregando…"/></div>;
   if(!user)return<LoginPage onLogin={()=>supabase.getUser().then(setUser)}/>;
   const contextValue={leads,funnelLeads,parcialLeads,loading,profile,updateLead,deleteLead,addLead,toast,refreshLeads,selectedLead,setSelectedLead};
   const renderPage=()=>{switch(page){case'dashboard':return<DashboardPage/>;case'pipeline':return<PipelinePage/>;case'leads':return<LeadsPage/>;case'parciais':return<ParciaisPage/>;case'campanhas':return<CampanhasPage/>;case'tarefas':return<TarefasPage/>;case'configuracoes':return<ConfigPage/>;default:return<DashboardPage/>;}};
-  return(<AppContext.Provider value={contextValue}><div className="app-layout"><button className="mobile-toggle" aria-label="Abrir menu" onClick={()=>setSidebarOpen(!sidebarOpen)}>{Icons.menu}</button><Sidebar page={page} setPage={setPage} user={user} profile={profile} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} parcialCount={parcialLeads.length}/><main className="main-content">{renderPage()}</main>{selectedLead&&<LeadDetailPanel lead={selectedLead} onClose={()=>setSelectedLead(null)}/>}<ToastContainer toasts={toasts}/></div>{sidebarOpen&&<div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.5)',zIndex:40}} onClick={()=>setSidebarOpen(false)}/>}</AppContext.Provider>);
+  return(
+    <AppContext.Provider value={contextValue}>
+      <div className="app-layout">
+        <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <Sidebar page={page} setPage={setPage} user={user} profile={profile} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} parcialCount={parcialLeads.length}/>
+        <div className="main">
+          <Topbar page={page} onMenu={()=>setSidebarOpen(!sidebarOpen)}/>
+          <main id="conteudo" className={`main-content page-${page}`}><div key={page} className="page-enter page-fill">{renderPage()}</div></main>
+        </div>
+        <BottomNav page={page} setPage={setPage} parcialCount={parcialLeads.length}/>
+        {selectedLead&&<LeadDetailPanel lead={selectedLead} onClose={()=>setSelectedLead(null)}/>}
+        <ToastContainer toasts={toasts}/>
+      </div>
+      {sidebarOpen&&<div className="scrim" onClick={()=>setSidebarOpen(false)}/>}
+    </AppContext.Provider>
+  );
 }
 
 // Error boundary: evita que um erro de render derrube o app inteiro.
@@ -444,7 +1359,7 @@ class ErrorBoundary extends React.Component {
   componentDidCatch(error,info){ console.error('Erro na aplicação:', error, info); }
   render(){
     if(this.state.error){
-      return(<div className="loading-screen"><div style={{textAlign:'center',maxWidth:420,padding:24}}><div style={{fontSize:'1.1rem',fontWeight:700,marginBottom:8}}>Algo deu errado</div><div style={{color:'var(--text-muted)',fontSize:'.85rem',marginBottom:16}}>Ocorreu um erro inesperado. Recarregue a página para tentar novamente.</div><button className="btn btn-primary" onClick={()=>location.reload()}>Recarregar</button></div></div>);
+      return(<div className="loading-screen"><div className="error-card" role="alert"><BrandSymbol id="rsh-err"/><h1>Algo deu errado</h1><p>Ocorreu um erro inesperado. Recarregue a página para tentar novamente.</p><button className="btn btn-primary" onClick={()=>location.reload()}>Recarregar</button></div></div>);
     }
     return this.props.children;
   }
@@ -452,23 +1367,10 @@ class ErrorBoundary extends React.Component {
 
 ReactDOM.createRoot(document.getElementById('root')).render(<ErrorBoundary><App/></ErrorBoundary>);
 
-// ===== PWA: Registra service worker pra ser instalável como app =====
+// ===== PWA: registra o service worker estático (/sw.js) para o app ser instalável =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    const swCode = `
-      const CACHE = 'rise-crm-v1';
-      self.addEventListener('install', e => self.skipWaiting());
-      self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-      self.addEventListener('fetch', e => {
-        // Network-first: sempre tenta a rede (CRM precisa de dados atualizados)
-        e.respondWith(
-          fetch(e.request).catch(() => caches.match(e.request))
-        );
-      });
-    `;
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(blob);
-    navigator.serviceWorker.register(swUrl).catch(err => console.log('SW registro falhou:', err));
+    navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registro falhou:', err));
   });
 }
 
