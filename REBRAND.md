@@ -33,7 +33,16 @@
 | Configurações | Perfil, equipe e bloco de código do formulário no novo padrão. |
 | Modais / toasts / loading / erro | Modal com filete em gradiente (folha inferior no celular), toasts escuros com ícone, loader de três prismas, tela de erro com o símbolo. |
 
+## Ajustes pedidos pelo backend (sem mudar queries)
+
+- **Origem (`entry_point`):** rótulos para `site_institucional` ("Site institucional"), `paginas_premium_briefing` ("Páginas Premium") e `meta_lead_form` ("Formulário Meta"), além dos dois que já existiam. Valor desconhecido aparece como veio do banco.
+- **Filtro por origem em Leads:** só no cliente, aplicado sobre a lista já carregada e já filtrada por busca/status/fonte.
+- **Detalhe do lead:** nova seção "Observação" (`observacao`, multilinha). `faturamento_mensal`, `autonomia_decisao` e `servicos_desejados` já apareciam. `utm_source=meta` com `utm_medium=lead_form` ganha a nota "formulário instantâneo".
+- **Linha do tempo:** atividade com `user_id` nulo e `metadata.auto=true` aparece marcada como "Sistema".
+
 ## PWA
+
+- Service worker agora é o arquivo estático `sw.js` (antes tentava registrar uma URL `blob:`, que o navegador recusa). Continua network-first; só intercepta GET do próprio site e guarda a última resposta boa como reserva para quando faltar rede. Chamadas ao Supabase e a CDNs não passam por ele.
 
 - `manifest.json`: `name` "Chronos — CRM by Rise Hub", `short_name` "Chronos", cores `#05020f`.
 - Ícones novos gerados do símbolo (fundo `#05020f`): `favicon-32`, `favicon-96`, `apple-touch-icon` (180), `icon-192`, `icon-512`, mais `icon.svg`.

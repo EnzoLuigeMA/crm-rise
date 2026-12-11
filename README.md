@@ -22,6 +22,7 @@ design — o acesso é protegido pelo **RLS** no Supabase.
 | `index.html` | App inteiro (UI + lógica + CSS) |
 | `vercel.json` | Deploy estático (cleanUrls) |
 | `manifest.json` + ícones | PWA (ícones gerados do símbolo RSH, fundo `#05020f`) |
+| `sw.js` | Service worker do PWA (network-first) |
 | `tools/check-jsx.js` | Valida a sintaxe do JSX embutido |
 
 ## Dados / Supabase

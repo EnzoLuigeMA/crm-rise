@@ -18,5 +18,6 @@ Arquivo de passagem entre agentes (Claude Code e Codex). Atualize ao concluir um
 
 ## Pendências conhecidas (fora do escopo do rebranding)
 
-- O service worker é registrado a partir de um `blob:` e o navegador recusa (`SW registro falhou` no console). Já era assim antes; o app funciona, mas não há cache offline.
+- Service worker corrigido: agora é `sw.js` estático (network-first, só GET do próprio site). Validado em localhost; conferir o registro no preview/produção.
+- Notas do backend incorporadas no front (rótulos e filtro de `entry_point`, `observacao` no detalhe, atividades automáticas como "Sistema"). Ver `REBRAND.md`.
 - As telas internas do rebranding foram validadas com dados fictícios numa cópia local; falta uma passada com login real.

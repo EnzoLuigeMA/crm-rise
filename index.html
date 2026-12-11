@@ -370,6 +370,7 @@ input[type="datetime-local"].form-input{color-scheme:dark}
 .timeline-dot.tarefa{--c:var(--green)}
 .timeline-time{font-size:var(--fs-2xs);color:var(--text-3);margin-bottom:2px}
 .timeline-time b{color:var(--text-2);font-weight:600}
+.by-system{color:var(--hub);font-weight:600}
 .timeline-text{font-size:var(--fs-sm);color:var(--text-2);word-break:break-word}
 
 /* ---------- Estados: vazio, carregando, erro ---------- */
@@ -441,6 +442,7 @@ input[type="datetime-local"].form-input{color-scheme:dark}
 .code-block{background:var(--bg);border:1px solid var(--line);padding:var(--s4);border-radius:var(--r-sm);font-family:var(--mono);font-size:var(--fs-sm);color:var(--hub);word-break:break-all;line-height:1.6}
 .code-block span{color:var(--green)}
 .help{font-size:var(--fs-sm);color:var(--text-3)}
+.note-text{font-size:var(--fs-sm);color:var(--text-2);white-space:pre-wrap;word-break:break-word;line-height:1.6;padding:var(--s3) var(--s4);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}
 
 /* ---------- Itens de lista (tarefas / parciais) ---------- */
 .list{display:flex;flex-direction:column;gap:var(--s2)}
@@ -696,6 +698,9 @@ Object.assign(Icons, {
   inbox: ico(<><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></>),
 });
 const TAREFA_ICONS = { tarefa:Icons.tasks, ligacao:Icons.phone, reuniao:Icons.leads, follow_up:Icons.refresh, lembrete:Icons.bell };
+// Rótulos de origem (entry_point). Valor desconhecido aparece como veio do banco.
+const ENTRY_POINT_LABELS = { landing_page:'LP de IA', lp_trafego:'LP Tráfego', site_institucional:'Site institucional', paginas_premium_briefing:'Páginas Premium', meta_lead_form:'Formulário Meta' };
+function entryPointLabel(v){ return ENTRY_POINT_LABELS[v] || v; }
 const PAGE_TITLES = { dashboard:'Dashboard', pipeline:'Pipeline', leads:'Leads', parciais:'Parciais', campanhas:'Campanhas', tarefas:'Tarefas', configuracoes:'Configurações' };
 const AppContext = createContext();
 function formatDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
@@ -983,20 +988,25 @@ function LeadsPage(){
   const filtered=useMemo(()=>leads.filter(l=>{if(statusFilter&&l.status!==statusFilter)return false;if(sourceFilter&&l.utm_source!==sourceFilter)return false;return matchLeadSearch(l,search);}),[leads,search,statusFilter,sourceFilter]);
   const handleAddLead=async()=>{if(!newLead.nome.trim()){toast('Nome é obrigatório','error');return;}await addLead({...newLead,status:'novo',utm_source:'manual'});setNewLead({nome:'',nome_clinica:'',whatsapp:'',email:'',cidade:'',segmento:'',cargo:''});setShowAddModal(false);toast('Lead cadastrado com sucesso','success');};
   const handleDelete=async(id,nome)=>{if(deleting===id){await deleteLead(id);toast(`Lead "${nome}" excluído`,'success');setDeleting(null);}else{setDeleting(id);setTimeout(()=>setDeleting(null),3000);}};
+  // Filtro por origem (entry_point): só no cliente, aplicado sobre a lista já filtrada.
+  const [origemFilter,setOrigemFilter]=useState('');
+  const origens=useMemo(()=>{const s=new Set();leads.forEach(l=>{if(l.entry_point)s.add(l.entry_point);});return Array.from(s);},[leads]);
+  const visible=useMemo(()=>origemFilter?filtered.filter(l=>l.entry_point===origemFilter):filtered,[filtered,origemFilter]);
   return(
     <div>
       <div className="page-header">
-        <div><h1 className="page-title">Leads</h1><div className="page-subtitle">{filtered.length} de {leads.length} leads</div></div>
+        <div><h1 className="page-title">Leads</h1><div className="page-subtitle">{visible.length} de {leads.length} leads</div></div>
         <div className="page-actions"><button className="btn btn-secondary" onClick={()=>refreshLeads()}>{Icons.refresh} Atualizar</button><button className="btn btn-primary" onClick={()=>setShowAddModal(true)}>{Icons.userPlus} Novo Lead</button></div>
       </div>
       <div className="filters-row">
         <div className="search-bar" style={{flex:1,maxWidth:340}}>{Icons.search}<input className="form-input" aria-label="Buscar leads" placeholder="Buscar por nome, clínica, email..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
         <select className="form-input" aria-label="Filtrar por status" style={{width:'auto',minWidth:160}} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">Todos os status</option>{Object.entries(STATUS_CONFIG).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select>
         <select className="form-input" aria-label="Filtrar por fonte" style={{width:'auto',minWidth:160}} value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}><option value="">Todas as fontes</option>{sources.map(s=><option key={s} value={s}>{s}</option>)}</select>
+        <select className="form-input" aria-label="Filtrar por origem" style={{width:'auto',minWidth:160}} value={origemFilter} onChange={e=>setOrigemFilter(e.target.value)}><option value="">Todas as origens</option>{origens.map(o=><option key={o} value={o}>{entryPointLabel(o)}</option>)}</select>
       </div>
       {loading&&leads.length===0?(<PageLoader label="Carregando leads…"/>):(
       <div className="table-wrap as-cards"><table className="table-cards"><thead><tr><th>Lead</th><th className="only-card">Clínica</th><th>WhatsApp</th><th>Status</th><th>Score</th><th>Fonte</th><th>Campanha</th><th>Data</th><th>Ações</th></tr></thead><tbody>
-        {filtered.map(l=>(
+        {visible.map(l=>(
           <tr key={l.id}>
             <td className="cell-main" data-label="Nome"><div className="cell-person"><Avatar name={l.nome} size="sm"/><span className="cell-stack"><span className="cell-strong">{l.nome||'—'}</span><span className="cell-sub">{l.nome_clinica||'—'}</span></span></div></td>
             <td className="only-card" data-label="Clínica">{l.nome_clinica||'—'}</td>
@@ -1009,7 +1019,7 @@ function LeadsPage(){
             <td className="cell-actions" data-label="Ações"><div className="row-actions"><button className="icon-btn ghost sm" aria-label="Ver detalhes do lead" title="Ver detalhes" onClick={()=>setSelectedLead(l)}>{Icons.eye}</button><button className={`btn btn-sm ${deleting===l.id?'btn-danger':'btn-ghost'}`} aria-label={deleting===l.id?'Confirmar exclusão do lead':'Excluir lead'} onClick={()=>handleDelete(l.id,l.nome)} title={deleting===l.id?'Clique de novo para confirmar':'Excluir lead'}>{Icons.trash}{deleting===l.id&&'Confirmar'}</button></div></td>
           </tr>
         ))}
-        {filtered.length===0&&(<tr><td colSpan="9" className="cell-empty"><EmptyState compact icon={Icons.search} title="Nenhum lead encontrado">{leads.length===0?'Cadastre o primeiro lead ou aguarde a chegada pelo formulário.':'Ajuste a busca ou os filtros para ver outros resultados.'}</EmptyState></td></tr>)}
+        {visible.length===0&&(<tr><td colSpan="9" className="cell-empty"><EmptyState compact icon={Icons.search} title="Nenhum lead encontrado">{leads.length===0?'Cadastre o primeiro lead ou aguarde a chegada pelo formulário.':'Ajuste a busca ou os filtros para ver outros resultados.'}</EmptyState></td></tr>)}
       </tbody></table></div>
       )}
       {showAddModal&&(<LeadFormModal title="Cadastrar novo lead" value={newLead} onChange={setNewLead} onClose={()=>setShowAddModal(false)} onSubmit={handleAddLead}/>)}
@@ -1177,6 +1187,12 @@ function LeadDetailPanel({lead,onClose}){
           {(lead.orcamento&&!lead.orcamento_investir)&&<Field label="Orçamento">{lead.orcamento}</Field>}
           {lead.interesses&&<Field label="Interesses" long>{lead.interesses}</Field>}
         </div>
+        {lead.observacao&&(
+          <div className="detail-section">
+            <div className="detail-section-title">Observação</div>
+            <p className="note-text">{lead.observacao}</p>
+          </div>
+        )}
         {(lead.investe_trafego||lead.plataformas_ads||lead.servicos_desejados)&&(
           <div className="detail-section">
             <div className="detail-section-title">Tráfego e serviços</div>
@@ -1188,7 +1204,7 @@ function LeadDetailPanel({lead,onClose}){
         {(lead.entry_point||lead.id_origem)&&(
           <div className="detail-section">
             <div className="detail-section-title">Origem</div>
-            {lead.entry_point&&<Field label="Entry point"><span className="badge badge-agendado">{lead.entry_point==='landing_page'?'LP de IA':lead.entry_point==='lp_trafego'?'LP Tráfego':lead.entry_point}</span></Field>}
+            {lead.entry_point&&<Field label="Entry point"><span className="badge badge-agendado">{entryPointLabel(lead.entry_point)}</span></Field>}
             {lead.id_origem&&<Field label="ID origem">{lead.id_origem}</Field>}
           </div>
         )}
@@ -1196,7 +1212,7 @@ function LeadDetailPanel({lead,onClose}){
           <div className="detail-section">
             <div className="detail-section-title">Rastreamento UTM</div>
             {lead.utm_source&&<Field label="Source">{lead.utm_source}</Field>}
-            {lead.utm_medium&&<Field label="Medium">{lead.utm_medium}</Field>}
+            {lead.utm_medium&&<Field label="Medium">{lead.utm_medium}{(lead.utm_source==='meta'&&lead.utm_medium==='lead_form')&&' · formulário instantâneo'}</Field>}
             {lead.utm_campaign&&<Field label="Campaign">{lead.utm_campaign}</Field>}
             {lead.utm_term&&<Field label="Term">{lead.utm_term}</Field>}
             {lead.utm_content&&<Field label="Content">{lead.utm_content}</Field>}
@@ -1222,7 +1238,7 @@ function LeadDetailPanel({lead,onClose}){
         <div className="detail-section">
           <div className="detail-section-title">Histórico de atividades</div>
           {atividades.length===0?(<EmptyState compact icon={Icons.clock} title="Nenhuma atividade registrada">Ligações, mensagens e mudanças de status ficam registradas aqui.</EmptyState>):(
-            <div className="timeline">{atividades.map(a=>(<div key={a.id} className="timeline-item"><div className={`timeline-dot ${a.tipo}`}/><div className="timeline-time"><b>{ATIVIDADE_TIPOS[a.tipo]?.label}</b> · {formatDateTime(a.created_at)}</div><div className="timeline-text">{a.descricao}</div></div>))}</div>
+            <div className="timeline">{atividades.map(a=>(<div key={a.id} className="timeline-item"><div className={`timeline-dot ${a.tipo}`}/><div className="timeline-time"><b>{ATIVIDADE_TIPOS[a.tipo]?.label}</b> · {formatDateTime(a.created_at)}{(!a.user_id&&a.metadata?.auto===true)&&<> · <span className="by-system">Sistema</span></>}</div><div className="timeline-text">{a.descricao}</div></div>))}</div>
           )}
         </div>
       </div>
@@ -1350,23 +1366,10 @@ class ErrorBoundary extends React.Component {
 
 ReactDOM.createRoot(document.getElementById('root')).render(<ErrorBoundary><App/></ErrorBoundary>);
 
-// ===== PWA: Registra service worker pra ser instalável como app =====
+// ===== PWA: registra o service worker estático (/sw.js) para o app ser instalável =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    const swCode = `
-      const CACHE = 'rise-crm-v1';
-      self.addEventListener('install', e => self.skipWaiting());
-      self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-      self.addEventListener('fetch', e => {
-        // Network-first: sempre tenta a rede (CRM precisa de dados atualizados)
-        e.respondWith(
-          fetch(e.request).catch(() => caches.match(e.request))
-        );
-      });
-    `;
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(blob);
-    navigator.serviceWorker.register(swUrl).catch(err => console.log('SW registro falhou:', err));
+    navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registro falhou:', err));
   });
 }
 
