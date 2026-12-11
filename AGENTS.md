@@ -24,8 +24,8 @@ Arquivo de passagem entre agentes (Claude Code e Codex). Atualize ao concluir um
 
 ## Pendências
 
-- Decisão do dono: lead perdido que volta por formulário hoje vira só nota (não reabre nem avisa).
+- (resolvido 11/12) Lead que volta: migration `chronos_reabre_lead_que_volta` — trigger BEFORE INSERT `chronos_lead_que_volta` em `leads_rise_hub` casa por e-mail ou telefone (qualquer data); perdido/parcial/pausado → reabre como `novo`, atividade `metadata.origem='lead_voltou'` e aviso "🔁 Lead voltou" no grupo (net.http_post → webhook n8n `atualizasupabaserise`, nó "Monta aviso" lê `record.reaberto`); em andamento → só nota. Não cria linha nova (antes o índice único de e-mail fazia o insert do /form e /lp2 falhar e o lead sumir). O id do formulário vira alias em `crm_lead_alias`; `update_lead_qualification` e `mark_lead_scheduled` resolvem via `crm_resolve_lead_id`. `bookings_rise_hub.lead_id` pode guardar o alias.
 - RPCs anônimas `mark_lead_scheduled` (aceita só e-mail e sobrescreve notas), `lead_exists` (enumeração), `update_lead_qualification`: endurecer exige ajustar as páginas do forms-rise-hub.
 - `diagnostico.html` (forms-rise-hub) usa PATCH/DELETE/return=representation como anon e não funciona mais; remover ou reescrever.
 - Leads de site/Meta entram com `lead_score = 0`/COLD. Webhooks n8n sem autenticação. PK de `bookings_rise_hub` = `lead_whatsapp`.
-- Conferência das UTMs dos anúncios com os agentes de tráfego (Meta Ads / Google Ads) em andamento.
+- UTMs Meta conferidas em 11/12 (campanha "RISE | Leads Site | Pixel Lead | dez-26", 90 anúncios com utm completo; /lp e /lp2 corrigidos para gravar utm_term/utm_content/gclid). Google Ads da Rise não conferido (sem developer token local).
