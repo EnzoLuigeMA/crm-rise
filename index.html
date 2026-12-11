@@ -699,7 +699,8 @@ Object.assign(Icons, {
 });
 const TAREFA_ICONS = { tarefa:Icons.tasks, ligacao:Icons.phone, reuniao:Icons.leads, follow_up:Icons.refresh, lembrete:Icons.bell };
 // Rótulos de origem (entry_point). Valor desconhecido aparece como veio do banco.
-const ENTRY_POINT_LABELS = { landing_page:'LP de IA', lp_trafego:'LP Tráfego', site_institucional:'Site institucional', paginas_premium_briefing:'Páginas Premium', meta_lead_form:'Formulário Meta' };
+const ENTRY_POINT_LABELS = { landing_page:'LP de IA', lp_trafego:'LP Tráfego', site_institucional:'Site institucional', paginas_premium_briefing:'Páginas Premium', meta_lead_form:'Formulário Meta', direto:'Acesso direto', instagram:'Instagram', bio_instagram:'Bio do Instagram', facebook_ad:'Anúncio Facebook', campanha_meta:'Campanha Meta', google:'Google', agendamento:'Agendamento', diagnostico:'Diagnóstico', diagnostico_full:'Diagnóstico completo' };
+function cleanObservacao(t){ return (t||'').replace(/\s*\[ref [^\]]*\]\s*$/,'').trim(); }
 function entryPointLabel(v){ return ENTRY_POINT_LABELS[v] || v; }
 const PAGE_TITLES = { dashboard:'Dashboard', pipeline:'Pipeline', leads:'Leads', parciais:'Parciais', campanhas:'Campanhas', tarefas:'Tarefas', configuracoes:'Configurações' };
 const AppContext = createContext();
@@ -1187,10 +1188,10 @@ function LeadDetailPanel({lead,onClose}){
           {(lead.orcamento&&!lead.orcamento_investir)&&<Field label="Orçamento">{lead.orcamento}</Field>}
           {lead.interesses&&<Field label="Interesses" long>{lead.interesses}</Field>}
         </div>
-        {lead.observacao&&(
+        {cleanObservacao(lead.observacao)&&(
           <div className="detail-section">
             <div className="detail-section-title">Observação</div>
-            <p className="note-text">{lead.observacao}</p>
+            <p className="note-text">{cleanObservacao(lead.observacao)}</p>
           </div>
         )}
         {(lead.investe_trafego||lead.plataformas_ads||lead.servicos_desejados)&&(
