@@ -1,6 +1,6 @@
-# CRM Rise Hub
+# Chronos — CRM by Rise Hub
 
-CRM single-file (um único `index.html`) em React 18 via CDN + Babel no navegador,
+CRM interno da Rise Hub. Single-file (um único `index.html`) em React 18 via CDN + Babel no navegador,
 com backend **Supabase** (Auth + REST). PWA instalável, deploy estático na **Vercel**.
 
 > Arquitetura proposital: **sem bundler e sem build step**. Tudo vive em `index.html`
@@ -21,7 +21,7 @@ design — o acesso é protegido pelo **RLS** no Supabase.
 |---|---|
 | `index.html` | App inteiro (UI + lógica + CSS) |
 | `vercel.json` | Deploy estático (cleanUrls) |
-| `manifest.json` + ícones | PWA |
+| `manifest.json` + ícones | PWA (ícones gerados do símbolo RSH, fundo `#05020f`) |
 | `tools/check-jsx.js` | Valida a sintaxe do JSX embutido |
 
 ## Dados / Supabase
@@ -41,4 +41,5 @@ para não quebrar a integração com o formulário.
 node tools/check-jsx.js   # valida a sintaxe do JSX embutido no index.html
 ```
 
-Veja `ANALISE-ESTRUTURA.md` para o diagnóstico técnico e o roadmap de melhorias.
+Veja `ANALISE-ESTRUTURA.md` para o diagnóstico técnico e o roadmap de melhorias,
+e `REBRAND.md` para a direção visual, os design tokens e o que mudou por tela.
